@@ -1189,3 +1189,17 @@ button.ex-row { width: 100%; text-align: left; font: inherit; color: inherit; cu
 .cell.danger { color: var(--red) !important; }
 /* bleu plein : texte blanc, sans reflet */
 .btn.filled { box-shadow: none !important; }
+
+/* ===== Barre d'onglets façon app Claude ===== */
+.tab-ind { border-radius: 999px !important; top: 4px !important; bottom: 4px !important;
+  transition: transform .34s cubic-bezier(.32,.72,0,1), width .34s cubic-bezier(.32,.72,0,1) !important; }
+.tabbar button { border-radius: 999px !important; }
+#tab-tip { position: absolute; bottom: calc(100% - 14px); transform: translate(-50%, 6px) scale(.9); opacity: 0; pointer-events: none;
+  padding: 6px 12px; border-radius: 999px; background: var(--card); color: var(--label); font-size: 13px; font-weight: 600; white-space: nowrap;
+  box-shadow: 0 6px 20px rgba(0,0,0,.25); transition: opacity .25s ease, transform .3s cubic-bezier(.32,.72,0,1); z-index: 3; }
+#tab-tip.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+/* la page glisse latéralement en changeant d'onglet */
+@keyframes tab-in-r { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes tab-in-l { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+#main.tab-in-r { animation: tab-in-r .34s cubic-bezier(.32,.72,0,1) both; }
+#main.tab-in-l { animation: tab-in-l .34s cubic-bezier(.32,.72,0,1) both; }

@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v94';
+const APP_VERSION = 'husofit-v95';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 function checkUpdate() {
   if (!/^https?:/.test(location.protocol)) return;
@@ -686,9 +686,14 @@ let lastTab = null;
 function render() {
   const m = $('#main');
   m.innerHTML = views[ui.tab]();
-  const changed = lastTab && lastTab !== ui.tab; lastTab = ui.tab;
+  const order = ['train', 'history', 'track'];
+  const prevTab = lastTab, changed = lastTab && lastTab !== ui.tab; lastTab = ui.tab;
   m.className = 'v-' + ui.tab;
-  if (changed && !reduceMotion()) { void m.offsetWidth; m.classList.add('tab-in'); }
+  if (changed && !reduceMotion()) {
+    // la page glisse dans le sens de l'onglet choisi, comme dans l'app Claude
+    void m.offsetWidth; m.classList.add(order.indexOf(ui.tab) > order.indexOf(prevTab) ? 'tab-in-r' : 'tab-in-l');
+    requestAnimationFrame(tabTip);
+  }
   $$('.tabbar button').forEach((b) => b.classList.toggle('on', b.dataset.t === ui.tab));
   placeTabInd();
   renderLive();
@@ -734,13 +739,35 @@ function initTabbar() {
   nav.addEventListener('click', (e) => { if (Date.now() < tabBlockUntil) { e.stopPropagation(); e.preventDefault(); } }, true);
   window.addEventListener('resize', () => placeTabInd(false));
 }
+let tabIndPos = null, tabIndT = null;
 function placeTabInd(animate = true) {
   if (!tabInd) return;
   const on = $('.tabbar button.on'); if (!on) return;
-  if (!animate) tabInd.style.transition = 'none';
-  tabInd.style.width = on.offsetWidth + 'px';
-  tabInd.style.transform = `translateX(${on.offsetLeft}px)`;
-  if (!animate) { void tabInd.offsetWidth; tabInd.style.transition = ''; }
+  const w = Math.round(on.offsetWidth * 0.8), x = on.offsetLeft + (on.offsetWidth - w) / 2;
+  clearTimeout(tabIndT);
+  if (!animate || reduceMotion() || tabIndPos === null || Math.abs(tabIndPos.x - x) < 1) {
+    tabInd.style.transition = 'none'; tabInd.style.width = w + 'px'; tabInd.style.transform = `translateX(${x}px)`;
+    void tabInd.offsetWidth; tabInd.style.transition = '';
+  } else {
+    // la pastille s'étire vers le nouvel onglet puis se resserre dessus (effet élastique)
+    const a = Math.min(tabIndPos.x, x), b = Math.max(tabIndPos.x + tabIndPos.w, x + w);
+    tabInd.style.width = (b - a) + 'px'; tabInd.style.transform = `translateX(${a}px)`;
+    tabIndT = setTimeout(() => { tabInd.style.width = w + 'px'; tabInd.style.transform = `translateX(${x}px)`; }, 140);
+  }
+  tabIndPos = { x, w };
+}
+// Petite étiquette avec le nom de l'onglet, au-dessus de la pastille, qui s'efface toute seule
+const TAB_NAMES = { train: 'Entraînement', history: 'Historique', track: 'Suivi' };
+let tabTipT = null;
+function tabTip() {
+  const on = $('.tabbar button.on'), bar = $('.tabbar'); if (!on || !bar) return;
+  let tip = $('#tab-tip');
+  if (!tip) { tip = document.createElement('div'); tip.id = 'tab-tip'; tip.setAttribute('aria-hidden', 'true'); bar.appendChild(tip); }
+  tip.textContent = TAB_NAMES[ui.tab] || '';
+  const r = on.getBoundingClientRect(), br = bar.getBoundingClientRect();
+  tip.style.left = (r.left - br.left + r.width / 2) + 'px';
+  tip.classList.remove('show'); void tip.offsetWidth; tip.classList.add('show');
+  clearTimeout(tabTipT); tabTipT = setTimeout(() => tip.classList.remove('show'), 900);
 }
 
 // ---------- Séance en cours ----------
