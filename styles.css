@@ -1382,3 +1382,12 @@ header.train-h:has(.head-live) .sub { display: none; }
 .cs-in, .cs-kin { align-items: center !important; }
 .circuit .cs-in input, .circuit .cs-kin input { width: 40px !important; height: 34px !important; min-height: 0 !important; border-radius: 10px !important; padding: 0 !important; margin: 0 !important; font-size: 17px !important; box-sizing: border-box; flex: none; }
 .circuit .cs-kin input { width: 48px !important; height: 30px !important; font-size: 15px !important; }
+/* Charges en pastilles grises, toutes modifiables */
+.cs-h { align-items: start !important; }
+.cs-hc { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; }
+.cs-hc > button { max-width: 100%; }
+.cs-pill { display: inline-flex; align-items: center; gap: 2px; background: var(--fill-2); border-radius: 8px; padding: 0 8px; height: 26px; text-transform: none; letter-spacing: 0; cursor: text; }
+.circuit .cs-pill input { min-width: 0 !important; max-width: 6ch; height: 26px !important; padding: 0 !important; margin: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important;
+  font: inherit; font-size: 13.5px !important; font-weight: 600; color: var(--label); text-align: right; outline: none; }
+.cs-pill small { font-size: 12.5px; font-weight: 600; color: var(--label); }
+.cs-pill:focus-within { box-shadow: inset 0 0 0 1.5px var(--abs); }

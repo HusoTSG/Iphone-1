@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v113';
+const APP_VERSION = 'husofit-v114';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 function checkUpdate() {
   if (!/^https?:/.test(location.protocol)) return;
@@ -820,16 +820,12 @@ function liveCircuit(idx) {
   const fixed = (e) => (e.bw || e.fixed) && (e.repsT || holdOf(e));
   const cols = `grid-template-columns:30px repeat(${idx.length}, minmax(0,1fr)) 40px`;
   const short = (i) => { const n = exById(X[i].exId).name; return /lombaire/i.test(n) ? 'Lombaires' : n.split(' ')[0]; };
-  let html = `<div class="cs-h" style="${cols}"><span>Tour</span>${idx.map((i) => `<button data-a="exHist" data-e="${i}">${esc(short(i))}</button>`).join('')}<span></span></div>`;
-  if (idx.some((i) => !X[i].bw)) {
-    html += `<div class="cs-kg" style="${cols}"><span></span>${idx.map((i) => {
-      const e = X[i];
-      if (e.bw) return '<span></span>';
-      if (fixed(e)) return `<span>${nf(e.kg, 2)} kg</span>`;
-      const v = (e.sets.find((s) => s.kg !== '') || {}).kg || '';
-      return `<label class="cs-kin"><input type="text" inputmode="decimal" value="${esc(v)}" placeholder="${esc(suggestKg(e, 0))}" data-in="circKg" data-e="${i}" aria-label="Charge ${esc(exById(e.exId).name)}"><small>kg</small></label>`;
-    }).join('')}<span></span></div>`;
-  }
+  const kgPill = (i) => {
+    const e = X[i]; if (e.bw) return '';
+    const v = (e.sets.find((s) => s.kg !== '') || {}).kg || suggestKg(e, 0);
+    return `<label class="cs-pill"><input type="text" inputmode="decimal" value="${esc(v)}" style="width:${String(v).length * 0.9 + 0.2}ch" data-in="circKg" data-e="${i}" aria-label="Charge ${esc(exById(e.exId).name)}"><small>kg</small></label>`;
+  };
+  let html = `<div class="cs-h" style="${cols}"><span>Tour</span>${idx.map((i) => `<span class="cs-hc"><button data-a="exHist" data-e="${i}">${esc(short(i))}</button>${kgPill(i)}</span>`).join('')}<span></span></div>`;
   for (let k = 0; k < tours; k++) {
     const d = tourDone(k);
     html += `<div class="cs-s${d ? ' done' : k === cur ? ' cur' : ''}" style="${cols}"><span class="k">${k + 1}</span>${idx.map((i) => {
@@ -1776,7 +1772,7 @@ const A = {
 };
 
 const IN = {
-  circKg(el) { S.live.exercises[+el.dataset.e].sets.forEach((s) => { if (!s.done) s.kg = el.value.trim(); }); save(); },
+  circKg(el) { el.style.width = `${Math.max(1, el.value.length) * 0.9 + 0.2}ch`; S.live.exercises[+el.dataset.e].sets.forEach((s) => { if (!s.done) s.kg = el.value.trim(); }); save(); },
   liveSet(el) { S.live.exercises[+el.dataset.e].sets[+el.dataset.s][el.dataset.f] = el.value.trim(); save(); },
   pickerQuery(el) { const c = topSheet(); c.query = el.value; $('#pickRes', c.el).innerHTML = c.results(); },
   plateKg(el) { const c = topSheet(); c.kg = num(el.value) || 0; $('#plRes', c.el).innerHTML = c.result(); },
