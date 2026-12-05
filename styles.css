@@ -1365,3 +1365,20 @@ header.train-h:has(.head-live) .sub { display: none; }
 .cs-s small { font-size: 11px; color: var(--label-2); }
 .cs-s .tick { justify-self: center; }
 .cs-h, .cs-s { padding-left: 2px; padding-right: 6px; } .cs-s .tick { width: 34px; height: 34px; }
+.cs-kg { display: grid; align-items: center; text-align: center; column-gap: 4px; padding: 0 6px 2px 2px; font-size: 13px; color: var(--label-2); font-variant-numeric: tabular-nums; }
+.cs-kg > span { white-space: nowrap; }
+.cs-in, .cs-kin { display: flex; align-items: baseline; justify-content: center; gap: 3px; min-width: 0; margin: 0 auto; }
+.cs-in input, .cs-kin input { width: 40px; height: 32px; border: 0; outline: none; border-radius: 9px; padding: 0 !important; text-align: center; background: var(--fill);
+  color: var(--label); font: inherit; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; align-self: center; }
+.cs-kin input { width: 46px; height: 28px; font-size: 14px; }
+.cs-in input::placeholder, .cs-kin input::placeholder { color: var(--label-2); }
+.cs-in input:focus, .cs-kin input:focus { box-shadow: inset 0 0 0 2px var(--abs); }
+.cs-s.done .cs-in input { background: transparent; }
+.cs-in small, .cs-kin small { font-size: 11px; color: var(--label-2); }
+.cs-hold { border: 0; background: color-mix(in srgb, var(--blue) 18%, transparent); color: var(--blue); border-radius: 10px; padding: 5px 8px; display: flex; align-items: center; justify-content: center; gap: 3px; margin: 0 auto; font: inherit; }
+.cs-hold svg { width: 14px !important; height: 14px !important; align-self: center; }
+.cs-hold b { font-size: 17px; font-weight: 600; color: inherit !important; }
+.cs-hold small { color: inherit !important; opacity: .8; }
+.cs-in, .cs-kin { align-items: center !important; }
+.circuit .cs-in input, .circuit .cs-kin input { width: 40px !important; height: 34px !important; min-height: 0 !important; border-radius: 10px !important; padding: 0 !important; margin: 0 !important; font-size: 17px !important; box-sizing: border-box; flex: none; }
+.circuit .cs-kin input { width: 48px !important; height: 30px !important; font-size: 15px !important; }
