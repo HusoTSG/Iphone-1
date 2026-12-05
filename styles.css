@@ -1208,3 +1208,4 @@ button.ex-row { width: 100%; text-align: left; font: inherit; color: inherit; cu
 .tab-ind { transform-origin: 50% 50%; transition: transform .42s cubic-bezier(.34,1.4,.5,1), width .3s ease !important; }
 .tab-ind.drag { transition: none !important; }
 #tab-tip { transition: opacity .2s ease, transform .25s cubic-bezier(.32,.72,0,1); }
+#tab-tip { display: none !important; }
