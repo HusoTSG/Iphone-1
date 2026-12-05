@@ -1428,3 +1428,5 @@ header.train-h:has(.head-live) .sub { display: none; }
 .cs-pill small { font-size: 13px; }
 /* La bande unie sous la barre d'état passe aussi au-dessus de la séance (sinon iOS floute le haut) */
 body::before { z-index: 46; }
+/* Vraie barre unie (pas un pseudo-élément) sous la barre d'état : iOS 26 s'en sert pour la couleur au lieu de flouter */
+#topbar { position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 46; pointer-events: none; }
