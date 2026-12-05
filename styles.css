@@ -1228,3 +1228,21 @@ button.ex-row { width: 100%; text-align: left; font: inherit; color: inherit; cu
 .tabbar button .tab-live svg { width: 100% !important; height: 100% !important; }
 .tabbar button .tab-live, .tabbar button .tab-live b { background: transparent !important; box-shadow: none !important; }
 .tabbar button.live-on { background: transparent !important; }
+
+/* ===== Séance réduite : puce en haut de chaque onglet ===== */
+.tab-live { display: none !important; }
+.tabbar button.live-on > svg { display: block !important; }
+.head-live { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 13px 0 9px; border: 0; border-radius: 18px;
+  background: var(--glass-bg); color: var(--label); font: inherit; cursor: pointer; flex: none; }
+.head-live svg { width: 20px; height: 20px; transform: rotate(-90deg); }
+.head-live circle { fill: none; stroke-width: 2.6; }
+.head-live .bg { stroke: var(--fill-2, rgba(255,255,255,.14)); }
+.head-live .fg { stroke: var(--green); stroke-dasharray: 100; stroke-linecap: round; transition: stroke-dashoffset .5s linear; }
+.head-live.resting .fg { stroke: var(--blue); }
+.head-live b { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.head-live:active { transform: scale(.95); }
+/* accueil avec la puce de séance : tout tient sur une ligne */
+header.train-h:has(.head-live) h1 { font-size: 26px !important; white-space: nowrap; }
+header.train-h:has(.head-live) .row { gap: 8px !important; }
+header.train-h:has(.head-live) .icon-btn { width: 40px !important; height: 40px !important; }
+header.train-h { gap: 10px; }

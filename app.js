@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v102';
+const APP_VERSION = 'husofit-v103';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 function checkUpdate() {
   if (!/^https?:/.test(location.protocol)) return;
@@ -577,7 +577,7 @@ views.train = () => {
     const v = isNext ? `<span class="next-pill">Prochain</span>` : isDone ? `<span class="done-dot" aria-label="Fait"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>` : '';
     return cell({ a: 'dayOpen', cls: `day-row${isNext ? ' next' : isDone ? ' done' : ''}`, data: `data-d="${d.id}"`, t: dayLabel(d), v });
   }).join('') : '';
-  return `<header class="large train-h"><h1>Entraînement</h1><div class="row" style="gap:10px"><button class="icon-btn" data-a="moreMenu" aria-label="Plus d’options">${ICON.more}</button><button class="icon-btn" data-a="settings" aria-label="Réglages">${ICON.gear}</button></div></header>
+  return `<header class="large train-h"><h1>Entraînement</h1><div class="row" style="gap:10px">${headLive()}<button class="icon-btn" data-a="moreMenu" aria-label="Plus d’options">${ICON.more}</button><button class="icon-btn" data-a="settings" aria-label="Réglages">${ICON.gear}</button></div></header>
     ${prog ? `<div class="section prog-sec"><div class="week-prog" role="img" aria-label="${doneSet.size} séances sur ${prog.days.length} cette semaine"><div class="wp-top"><span>Cette semaine</span><b>${doneSet.size} sur ${prog.days.length}</b></div><div class="wp-bar">${prog.days.map((d) => `<i class="${nx && !S.live && nx.day.id === d.id ? 'nx' : doneSet.has(d.id) ? 'on' : ''}"></i>`).join('')}</div></div><div class="day-pills fill">${days}</div></div>` : '<div class="card"><h2>Aucun programme</h2><p class="muted small" style="margin:0">Touche ••• en haut pour créer un programme ou lancer une séance libre.</p></div>'}`;
 };
 
@@ -594,7 +594,7 @@ views.history = () => {
   });
   if (cur) list += '</div></div>';
   if (ss.length) list += '<div class="section-f">Glisse une séance vers la gauche pour la supprimer.</div>';
-  return `<header class="large"><div><h1>Historique</h1></div></header>
+  return `<header class="large train-h"><h1>Historique</h1>${headLive()}</header>
     ${calendarCard(ss)}
     ${list || '<div class="card"><div class="empty">Tes séances terminées apparaîtront ici.</div></div>'}`;
 };
@@ -649,7 +649,7 @@ views.track = () => {
     return swipeRow('check', c.id, cell({ a: 'checkEdit', cls: 'swipe-fg', data: `data-id="${c.id}"`, t: fmtShort(c.date), s: `Semaine ${isoWeek(c.date)}`, v: parts }));
   }).join('');
   const tip = '<div class="section-f">Pour comparer d’une semaine à l’autre, mesure-toi le même jour, le matin à jeun, ruban au niveau du nombril.</div>';
-  return `<header class="large"><div><h1>Suivi</h1><div class="sub">Poids et tour de taille, chaque semaine</div></div></header>
+  return `<header class="large train-h"><div><h1>Suivi</h1><div class="sub">Poids et tour de taille, chaque semaine</div></div>${headLive()}</header>
     <div class="card">
       <div class="grid2">${metric('Poids', W, 'kg', 'kg')}${metric('Tour de taille', T, 'waist', 'cm')}</div>
       ${since.length ? `<div class="foot">Depuis le ${fmtDay(cs[0].date, { day: 'numeric', month: 'long' })} : ${since.join(' · ')}</div>` : ''}
@@ -1069,8 +1069,30 @@ function renderLive() {
 }
 // Barre du bas : chrono de repos pendant la séance, et mini-lecteur partout dans l'appli quand la séance est réduite
 // Séance réduite : l'onglet Entraînement devient un petit compteur entouré d'un contour qui avance
+// Séance réduite : petite puce en haut de chaque onglet (mini anneau + temps), on la touche pour rouvrir
+function headLive() {
+  if (!S.live || ui.liveOpen) return '';
+  return '<button class="head-live" data-a="liveOpen" aria-label="Rouvrir la séance"><svg viewBox="0 0 20 20"><circle class="bg" cx="10" cy="10" r="7.5" pathLength="100"/><circle class="fg" cx="10" cy="10" r="7.5" pathLength="100"/></svg><b></b></button>';
+}
+function renderHeadLive() {
+  const L = S.live;
+  $$('.head-live').forEach((w) => {
+    if (!L || ui.liveOpen) { w.remove(); return; }
+    const resting = !!L.restEnd, paused = L.restPause != null;
+    let f, txt;
+    if (resting) { const left = Math.max(0, (paused ? L.restPause : L.restEnd - Date.now()) / 1000); f = clamp(left / (L.restTotal || 1), 0, 1); txt = fmtClock(Math.ceil(left)); }
+    else { const X = L.exercises, done = X.filter((e) => e.sets.length && e.sets.every((s) => s.done)).length; f = X.length ? done / X.length : 0; txt = fmtClock((Date.now() - L.startedAt) / 1000); }
+    w.classList.toggle('resting', resting);
+    const fg = w.querySelector('.fg'); fg.style.strokeDashoffset = String(100 * (1 - f)); fg.style.opacity = f > 0.005 ? '1' : '0';
+    w.querySelector('b').textContent = txt;
+  });
+  if (L && !ui.liveOpen && !$('.head-live')) { const h = $('#main header.large'); if (h) { /* la puce apparaît au prochain rendu */ } }
+}
 function renderTabLive() {
   const btn = $('.tabbar button[data-t="train"]'); if (!btn) return;
+  btn.classList.remove('live-on');
+  renderHeadLive();
+  return;
   const L = S.live, on = !!L && !ui.liveOpen;
   btn.classList.toggle('live-on', on);
   if (!on) return;
@@ -1528,7 +1550,7 @@ const ACCENTS = [
 
 // ---------- Actions ----------
 const A = {
-  tab(el) { if (el.dataset.t === 'train' && S.live && !ui.liveOpen) { A.liveOpen(); return; } ui.tab = el.dataset.t; render(); window.scrollTo(0, 0); },
+  tab(el) { ui.tab = el.dataset.t; render(); window.scrollTo(0, 0); },
   closeSheet() { closeSheet(); },
   confirmOk() { const c = topSheet(); closeSheet(); c.onOk(); },
   settings() { settingsSheet(); },
