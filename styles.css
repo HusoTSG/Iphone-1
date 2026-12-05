@@ -1416,3 +1416,9 @@ header.train-h:has(.head-live) .sub { display: none; }
 .ct.cur { background: transparent; box-shadow: inset 0 0 0 2px var(--abs); color: var(--abs); }
 .ct.done { background: var(--green); color: #fff; }
 .ct:active { transform: scale(.93); }
+/* Chrono identique sur chaque ligne : même taille, seule la couleur change */
+.cv .hb { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 36px; padding: 0 10px; border: 0; border-radius: 10px; background: transparent; font: inherit; color: var(--label); box-sizing: border-box; }
+.cv .hb svg { width: 16px !important; height: 16px !important; flex: none; }
+.cv .hb b { font-size: 20px !important; font-weight: 600; color: inherit !important; }
+.cv .hb.run { background: color-mix(in srgb, var(--blue) 20%, transparent); color: var(--blue); cursor: pointer; }
+.cv.done .hb { color: var(--green); }

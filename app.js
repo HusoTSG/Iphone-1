@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v115';
+const APP_VERSION = 'husofit-v116';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 function checkUpdate() {
   if (!/^https?:/.test(location.protocol)) return;
@@ -832,8 +832,8 @@ function liveCircuit(idx) {
       if (!st) { html += '<span class="cv"></span>'; continue; }
       let c;
       if (fixed(e)) {
-        if (h && !st.done && k === cur) c = `<button class="cs-hold" data-a="holdStart" data-e="${i}" aria-label="Lancer le chrono">${ICON.stopwatch}<b>${h.hold}</b></button>`;
-        else c = h ? `<b class="sw">${ICON.stopwatch}${h.hold}</b>` : `<b>${esc(e.repsT)}</b>`;
+        if (h) c = !st.done && k === cur ? `<button class="hb run" data-a="holdStart" data-e="${i}" aria-label="Lancer le chrono">${ICON.stopwatch}<b>${h.hold}</b></button>` : `<span class="hb">${ICON.stopwatch}<b>${h.hold}</b></span>`;
+        else c = `<b>${esc(e.repsT)}</b>`;
       } else {
         const prev = (lastSetsFor(e.exId) || [])[k];
         const ph = prev ? prev.reps : k > 0 && e.sets[k - 1].reps !== '' ? e.sets[k - 1].reps : (e.repsT || '');
