@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v124';
+const APP_VERSION = 'husofit-v125';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 function checkUpdate() {
   if (!/^https?:/.test(location.protocol)) return;
@@ -568,18 +568,40 @@ const dayLabel = (d) => {
   return `${top ? `<span class="dk">${esc(top)}</span>` : ''}<span class="dn">${esc(title)}${abs}</span>`;
 };
 
+// Accueil : durée estimée d'une séance (séries × (repos + ~45 s d'effort)), arrondie à 5 min
+const estMin = (d) => Math.max(5, Math.round((d.exercises || []).reduce((t, e) => t + (e.sets || 3) * ((e.rest || 90) + 45), 0) / 300) * 5);
+function heroCard(prog, d) {
+  const parts = d.name.split(/\s·\s/), title = parts.length > 1 ? parts.slice(1).join(' · ') : d.name;
+  const wd = d.weekday ? WD_FULL[d.weekday] : '';
+  const today = d.weekday && (((new Date().getDay() + 6) % 7) + 1) === d.weekday;
+  const n = (d.exercises || []).length, abs = (d.exercises || []).some(isAbs);
+  return `<div class="hero-day"><div class="hd-k">${today ? 'Aujourd’hui' : 'Prochaine séance'}${wd ? ` · ${esc(wd)}` : ''}</div>
+    <button class="hd-t" data-a="dayOpen" data-d="${d.id}">${esc(title)}</button>
+    <div class="hd-s">${n} exo${n > 1 ? 's' : ''} · ~${estMin(d)} min${abs ? ' · abdos en circuit' : ''}</div>
+    <button class="btn filled block hd-go" data-a="startWorkout" data-p="${prog.id}" data-d="${d.id}">Commencer</button></div>`;
+}
+function weekDoneCard(prog) {
+  const cyc = currentCycle(prog);
+  const secs = cyc.start ? S.sessions.filter((s) => s.programId === prog.id && s.date >= cyc.start).reduce((t, s) => t + (s.duration || 0), 0) : 0;
+  const h = Math.floor(secs / 3600), m = Math.round((secs % 3600) / 60);
+  const dur = secs > 600 ? ` · ${h ? `${h} h ${String(m).padStart(2, '0')}` : `${m} min`}` : '';
+  return `<div class="week-done"><div class="wd-ic">${ICON.check}</div><b>Semaine terminée</b><span>${prog.days.length} séances sur ${prog.days.length}${dur}</span></div>`;
+}
+
 const views = {};
 views.train = () => {
   const k = dkey(), prog = activeProgram(), nx = nextWorkout();
   const live = S.live ? `<div class="card" id="liveBanner"><div class="row"><div class="grow"><div class="overline">Séance en cours</div><h2>${esc(S.live.name)}</h2></div><span class="clock" style="font-size:17px">${fmtClock((Date.now() - S.live.startedAt) / 1000)}</span></div><div class="banner-btns"><button class="btn filled" data-a="liveOpen">Reprendre</button><button class="btn red" data-a="liveCancel">Abandonner</button></div></div>` : '';
   const doneSet = prog ? doneThisWeek(prog) : new Set();
-  const days = prog ? prog.days.map((d) => {
-    const isNext = nx && !S.live && nx.day.id === d.id, isDone = doneSet.has(d.id);
+  const weekDone = prog && prog.days.length && doneSet.size >= prog.days.length;
+  const hero = prog && nx && !S.live && !weekDone ? nx.day : null;
+  const days = prog ? prog.days.filter((d) => !hero || d.id !== hero.id).map((d) => {
+    const isNext = nx && !S.live && !weekDone && nx.day.id === d.id, isDone = doneSet.has(d.id);
     const v = isNext ? `<span class="next-pill">Prochain</span>` : isDone ? `<span class="done-dot" aria-label="Fait"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>` : '';
     return cell({ a: 'dayOpen', cls: `day-row${isNext ? ' next' : isDone ? ' done' : ''}`, data: `data-d="${d.id}"`, t: dayLabel(d), v });
   }).join('') : '';
   return `<header class="large train-h"><h1>Entraînement</h1><div class="row" style="gap:10px">${headLive()}<button class="icon-btn" data-a="settings" aria-label="Réglages">${ICON.gear}</button></div></header>
-    ${prog ? `<div class="section prog-sec"><div class="week-prog" role="img" aria-label="${doneSet.size} séances sur ${prog.days.length} cette semaine"><div class="wp-top"><span>Cette semaine</span><b>${doneSet.size} sur ${prog.days.length}</b></div><div class="wp-bar">${prog.days.map((d) => `<i class="${nx && !S.live && nx.day.id === d.id ? 'nx' : doneSet.has(d.id) ? 'on' : ''}"></i>`).join('')}</div></div><div class="day-pills fill">${days}</div></div>` : '<div class="card"><h2>Aucun programme</h2><p class="muted small" style="margin:0">Touche ••• en haut pour créer un programme ou lancer une séance libre.</p></div>'}`;
+    ${prog ? `<div class="section prog-sec">${weekDone ? '' : `<div class="week-prog" role="img" aria-label="${doneSet.size} séances sur ${prog.days.length} cette semaine"><div class="wp-top"><span>Cette semaine</span><b>${doneSet.size} sur ${prog.days.length}</b></div><div class="wp-bar">${prog.days.map((d) => `<i class="${nx && !S.live && nx.day.id === d.id ? 'nx' : doneSet.has(d.id) ? 'on' : ''}"></i>`).join('')}</div></div>`}${weekDone ? weekDoneCard(prog) : ''}${hero ? heroCard(prog, hero) : ''}<div class="day-pills fill${weekDone ? ' wk-done' : ''}">${days}</div></div>` : '<div class="card"><h2>Aucun programme</h2><p class="muted small" style="margin:0">Touche ••• en haut pour créer un programme ou lancer une séance libre.</p></div>'}`;
 };
 
 // ---------- Vue Historique ----------

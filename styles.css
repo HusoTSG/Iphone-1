@@ -1479,3 +1479,18 @@ body::before { z-index: 46; }
 .live-head .cap .done::before { display: none !important; }
 .live-head .cap button, .live-head.compact .cap button { width: 48px !important; height: 48px !important; border-radius: 50% !important; background: var(--glass-bg) !important; margin: 0 !important; }
 .live-head.compact .cap button { width: 42px !important; height: 42px !important; }
+/* ===== Accueil : contours doux, séance du jour, semaine terminée ===== */
+.day-row.done { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--label) 9%, transparent) !important; border: 0 !important; }
+.day-row.next { border: 0 !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--label) 9%, transparent) !important; }
+.hero-day { background: var(--card); border-radius: 22px; padding: 16px 16px 14px; margin: 4px 0 10px; box-shadow: inset 0 0 0 1.5px var(--blue); display: flex; flex-direction: column; gap: 3px; }
+.hd-k { font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--blue); }
+.hd-t { border: 0; background: none; padding: 0; text-align: left; font: inherit; font-size: 28px; font-weight: 700; color: var(--label); letter-spacing: -.3px; }
+.hd-s { font-size: 14px; color: var(--label-2); }
+.hero-day .hd-go { margin-top: 12px; min-height: 48px !important; border-radius: 14px; }
+.week-done { margin: 4px 0 12px; border-radius: 22px; padding: 20px 16px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--green) 24%, var(--card)), color-mix(in srgb, var(--green) 7%, var(--card))); }
+.week-done .wd-ic { width: 40px; height: 40px; border-radius: 50%; background: var(--green); color: #fff; display: flex; align-items: center; justify-content: center; margin-bottom: 6px; }
+.week-done .wd-ic svg { width: 22px; height: 22px; }
+.week-done b { font-size: 20px; }
+.week-done span { font-size: 13.5px; color: color-mix(in srgb, var(--green) 55%, var(--label-2)); }
+.day-pills.wk-done .day-row { opacity: .72; }
