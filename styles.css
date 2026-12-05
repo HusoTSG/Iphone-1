@@ -1273,3 +1273,18 @@ header.train-h:has(.head-live) .sub { display: none; }
 .head-live { gap: 8px !important; padding-left: 7px !important; }
 .head-live svg { width: 24px !important; height: 24px !important; }
 .head-live small { font-size: 14px !important; font-weight: 500 !important; font-variant-numeric: tabular-nums; }
+
+/* Pilule chrono de la séance : un seul contour, contenu bien centré, même hauteur que la capsule ✕ ✓ */
+.live-head .tpill { height: 48px !important; padding: 0 16px !important; gap: 8px !important; justify-content: center; border: 0 !important; box-shadow: none !important; background: var(--glass-bg) !important; }
+.tp-ring .bg { display: none !important; }
+.tp-ring rect { stroke-width: 2 !important; }
+.live-head .tpill .clock { line-height: 1; min-width: 0 !important; }
+.live-head .tpill > svg:not(.tp-ring) { flex: none; }
+.live-head .cap { height: 48px !important; box-shadow: none !important; border: 0 !important; background: var(--glass-bg) !important; }
+.live-head .icon-btn.hb { box-shadow: none !important; border: 0 !important; background: var(--glass-bg) !important; }
+.live-head .in { align-items: center !important; }
+/* Puce des onglets : tout sur la même ligne, bien centré */
+.head-live { align-items: center !important; line-height: 1; }
+.head-live b, .head-live small { line-height: 1; display: inline-flex; align-items: center; }
+/* « Ajouter un exercice » : même cadre que « Terminer » */
+.live-body .btn.add-ex { align-self: stretch !important; width: 100%; min-height: 52px !important; font-size: 17px !important; justify-content: center; background: var(--card) !important; }

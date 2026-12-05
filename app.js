@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v106';
+const APP_VERSION = 'husofit-v107';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 function checkUpdate() {
   if (!/^https?:/.test(location.protocol)) return;
@@ -1198,7 +1198,7 @@ function drawPillRing() {
   const done = X.filter((e) => e.sets.length && e.sets.every((s) => s.done)).length;
   const f = total ? done / total : 0;
   const w = pill.clientWidth, h = pill.clientHeight; if (!w || !h) return;
-  const sw = 2.5, x = sw / 2 + 0.5, rw = w - 2 * x, rh = h - 2 * x, r = rh / 2;
+  const sw = 2, x = sw / 2, rw = w - 2 * x, rh = h - 2 * x, r = rh / 2;
   const P = 2 * (rw - 2 * r) + 2 * Math.PI * r, L = P * f;
   pill.querySelectorAll('.tp-ring rect').forEach((el) => {
     el.setAttribute('x', x); el.setAttribute('y', x); el.setAttribute('width', rw); el.setAttribute('height', rh); el.setAttribute('rx', r); el.setAttribute('ry', r);
@@ -1206,6 +1206,7 @@ function drawPillRing() {
   const fg = pill.querySelector('.tp-ring .fg');
   fg.style.strokeDasharray = `${L} ${P - L + 0.01}`;
   fg.style.strokeDashoffset = `${-(rw / 2 - r)}`; // départ en haut au centre
+  fg.style.opacity = f > 0.005 ? '1' : '0';
   pill.classList.toggle('full', f >= 1);
   pill.setAttribute('aria-label', `Durée de la séance, ${done} exercice${done > 1 ? 's' : ''} terminé${done > 1 ? 's' : ''} sur ${total}`);
 }
