@@ -1455,3 +1455,13 @@ body::before { z-index: 46; }
 .cs-pill small { font-size: 14px !important; font-weight: 500 !important; color: var(--label-2) !important; }
 .circuit .cs-pill input { font-weight: 600 !important; }
 .cs-pill { gap: 4px !important; }
+/* Bande violette du tour en cours : opaque (cache les traits), petit espace autour, glisse vers le bas */
+.abs-group { --absbg: color-mix(in srgb, var(--abs) 9%, var(--card)); }
+.cw { position: relative; }
+.cv.cur { background: none !important; }
+.cband { position: absolute; left: 0; right: 0; top: 0; height: 46px; border-radius: 13px; z-index: 1; pointer-events: none;
+  background: color-mix(in srgb, var(--abs) 18%, var(--absbg)); box-shadow: 0 0 0 5px var(--absbg);
+  transition: transform .5s cubic-bezier(.32, 1.25, .5, 1); will-change: transform; }
+.cv > * { position: relative; z-index: 2; }
+.cband + .cc { border-left: 0 !important; }
+.circuit .cs-pill input { font-variant-numeric: tabular-nums; max-width: 4.2em !important; }

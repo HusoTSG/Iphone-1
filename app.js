@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v120';
+const APP_VERSION = 'husofit-v121';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 function checkUpdate() {
   if (!/^https?:/.test(location.protocol)) return;
@@ -821,11 +821,11 @@ function liveCircuit(idx) {
   const anyKg = idx.some((i) => !X[i].bw);
   const short = (n) => /lombaire/i.test(n) ? 'Lombaires' : n.split(' ')[0];
   const cls = (k, st) => `cv${st && st.done ? ' done' : k === cur ? ' cur' : ''}`;
-  let html = `<div class="cw" style="grid-template-columns:repeat(${idx.length}, minmax(0,1fr)) 52px">`;
+  let html = `<div class="cw" style="grid-template-columns:repeat(${idx.length}, minmax(0,1fr)) 52px">${cur !== undefined ? `<i class="cband" data-band="${idx[0]}" data-k="${cur}"></i>` : ''}`;
   idx.forEach((i) => {
     const e = X[i], h = holdOf(e), side = e.perSide || (h && h.sides > 1) ? ' / côté' : '';
     const v = (e.sets.find((s) => s.kg !== '') || {}).kg || suggestKg(e, 0);
-    const pill = e.bw ? (anyKg ? '<span class="cs-pill ghost"></span>' : '') : `<label class="cs-pill"><input type="text" inputmode="decimal" value="${esc(v)}" style="width:${String(v).length * 0.8}ch" data-in="circKg" data-e="${i}" aria-label="Charge ${esc(exById(e.exId).name)}"><small>kg</small></label>`;
+    const pill = e.bw ? (anyKg ? '<span class="cs-pill ghost"></span>' : '') : `<label class="cs-pill"><input type="text" inputmode="decimal" value="${esc(v)}" style="width:${String(v).length * 0.62 + 0.05}em" data-in="circKg" data-e="${i}" aria-label="Charge ${esc(exById(e.exId).name)}"><small>kg</small></label>`;
     html += `<div class="cc"><div class="cc-h"><button class="cc-n" data-a="exHist" data-e="${i}">${esc(short(exById(e.exId).name))}</button>${pill}<span class="cc-u">${h ? 's' : 'reps'}${side}</span></div>`;
     for (let k = 0; k < tours; k++) {
       const st = e.sets[k];
@@ -1780,7 +1780,7 @@ const A = {
 };
 
 const IN = {
-  circKg(el) { el.style.width = `${Math.max(1, el.value.length) * 0.8}ch`; S.live.exercises[+el.dataset.e].sets.forEach((s) => { if (!s.done) s.kg = el.value.trim(); }); save(); },
+  circKg(el) { el.style.width = `${Math.max(1, el.value.length) * 0.62 + 0.05}em`; S.live.exercises[+el.dataset.e].sets.forEach((s) => { if (!s.done) s.kg = el.value.trim(); }); save(); },
   liveSet(el) { S.live.exercises[+el.dataset.e].sets[+el.dataset.s][el.dataset.f] = el.value.trim(); save(); },
   pickerQuery(el) { const c = topSheet(); c.query = el.value; $('#pickRes', c.el).innerHTML = c.results(); },
   plateKg(el) { const c = topSheet(); c.kg = num(el.value) || 0; $('#plRes', c.el).innerHTML = c.result(); },
@@ -1839,6 +1839,26 @@ const SUB = {
 
 // ---------- Branchements ----------
 document.addEventListener('click', (e) => { const el = e.target.closest('[data-a]'); if (!el || el.disabled) return; const f = A[el.dataset.a]; if (f) { e.preventDefault(); f(el, e); } });
+// Bande violette du tour en cours : placée sur la bonne ligne, et glisse vers la suivante quand on valide un tour
+const bandTop = {};
+function placeBands() {
+  document.querySelectorAll('.cband').forEach((b) => {
+    const cw = b.parentElement, row = cw.querySelector(`.cc .cv:nth-of-type(${+b.dataset.k + 1})`);
+    if (!row) return;
+    const top = Math.round(row.getBoundingClientRect().top - cw.getBoundingClientRect().top);
+    if (b.dataset.placed === String(top)) return;
+    const key = b.dataset.band, prev = bandTop[key];
+    if (prev !== undefined && prev !== top && !b.dataset.placed) {
+      b.style.transition = 'none'; b.style.transform = `translateY(${prev}px)`; b.getBoundingClientRect();
+      b.style.transition = '';
+    } else if (!b.dataset.placed) b.style.transition = 'none';
+    b.dataset.placed = String(top);
+    requestAnimationFrame(() => { b.style.transform = `translateY(${top}px)`; requestAnimationFrame(() => { b.style.transition = ''; }); });
+    bandTop[key] = top;
+  });
+}
+new MutationObserver(() => requestAnimationFrame(placeBands)).observe(document.body, { childList: true, subtree: true });
+addEventListener('resize', () => requestAnimationFrame(placeBands));
 // Toucher une charge ou des reps du circuit sélectionne tout le chiffre, pour le remplacer directement
 document.addEventListener('focusin', (e) => { const el = e.target.closest('.cs-pill input, .cc-in'); if (el) setTimeout(() => { try { el.setSelectionRange(0, el.value.length); } catch (_) { el.select(); } }, 0); });
 document.addEventListener('input', (e) => { const el = e.target.closest('[data-in]'); if (el && IN[el.dataset.in]) IN[el.dataset.in](el); });
