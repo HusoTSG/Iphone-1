@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v104';
+const APP_VERSION = 'husofit-v105';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 function checkUpdate() {
   if (!/^https?:/.test(location.protocol)) return;
@@ -1071,8 +1071,9 @@ function renderLive() {
 // Séance réduite : l'onglet Entraînement devient un petit compteur entouré d'un contour qui avance
 // Séance réduite : petite puce en haut de chaque onglet (mini anneau + temps), on la touche pour rouvrir
 function headLive() {
-  if (!S.live || ui.liveOpen) return '';
-  return '<button class="head-live" data-a="liveOpen" aria-label="Rouvrir la séance"><svg viewBox="0 0 20 20"><circle class="bg" cx="10" cy="10" r="7.5" pathLength="100"/><circle class="fg" cx="10" cy="10" r="7.5" pathLength="100"/></svg><b></b><small></small></button>';
+  if (!S.live || ui.liveOpen) { ui.chipIn = false; return ''; }
+  const pop = !ui.chipIn; ui.chipIn = true;
+  return '<button class="head-live' + (pop && !reduceMotion() ? ' pop' : '') + '" data-a="liveOpen" aria-label="Rouvrir la séance"><svg viewBox="0 0 20 20"><circle class="bg" cx="10" cy="10" r="7.5" pathLength="100"/><circle class="fg" cx="10" cy="10" r="7.5" pathLength="100"/></svg><b></b><small></small></button>';
 }
 function renderHeadLive() {
   const L = S.live;
@@ -1085,10 +1086,8 @@ function renderHeadLive() {
     w.classList.toggle('resting', resting);
     const fg = w.querySelector('.fg'); fg.style.strokeDashoffset = String(100 * (1 - f)); fg.style.opacity = f > 0.005 ? '1' : '0';
     w.querySelector('b').textContent = txt;
-    // prochain exercice et sa série (ex. « Squat S2 »)
-    let nxt = '';
-    for (const e of L.exercises) { const k = e.sets.findIndex((s) => !s.done); if (k >= 0) { nxt = `${exById(e.exId).name} S${k + 1}`; break; } }
-    const sm = w.querySelector('small'); sm.textContent = nxt ? `· ${nxt}` : '· Terminé';
+
+    w.querySelector('small').textContent = '· En cours';
   });
   if (L && !ui.liveOpen && !$('.head-live')) { const h = $('#main header.large'); if (h) { /* la puce apparaît au prochain rendu */ } }
 }
