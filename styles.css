@@ -1203,3 +1203,8 @@ button.ex-row { width: 100%; text-align: left; font: inherit; color: inherit; cu
 @keyframes tab-in-l { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
 #main.tab-in-r { animation: tab-in-r .34s cubic-bezier(.32,.72,0,1) both; }
 #main.tab-in-l { animation: tab-in-l .34s cubic-bezier(.32,.72,0,1) both; }
+
+/* pendant le glisser : la pilule colle au doigt ; au lâcher : retour doux avec un léger rebond */
+.tab-ind { transform-origin: 50% 50%; transition: transform .42s cubic-bezier(.34,1.4,.5,1), width .3s ease !important; }
+.tab-ind.drag { transition: none !important; }
+#tab-tip { transition: opacity .2s ease, transform .25s cubic-bezier(.32,.72,0,1); }

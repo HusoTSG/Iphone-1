@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v95';
+const APP_VERSION = 'husofit-v96';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 function checkUpdate() {
   if (!/^https?:/.test(location.protocol)) return;
@@ -692,7 +692,7 @@ function render() {
   if (changed && !reduceMotion()) {
     // la page glisse dans le sens de l'onglet choisi, comme dans l'app Claude
     void m.offsetWidth; m.classList.add(order.indexOf(ui.tab) > order.indexOf(prevTab) ? 'tab-in-r' : 'tab-in-l');
-    requestAnimationFrame(tabTip);
+    if (!tabDrag) requestAnimationFrame(() => tabTip());
   }
   $$('.tabbar button').forEach((b) => b.classList.toggle('on', b.dataset.t === ui.tab));
   placeTabInd();
@@ -705,34 +705,33 @@ function initTabbar() {
   const nav = $('.tabbar nav');
   tabInd = document.createElement('span'); tabInd.className = 'tab-ind'; tabInd.setAttribute('aria-hidden', 'true');
   nav.prepend(tabInd);
+  // Glisser le doigt sur la barre : la pilule suit le doigt et la page change en direct (comme l'app Claude)
   nav.addEventListener('pointerdown', (e) => {
     const r = nav.getBoundingClientRect();
-    tabDrag = { x0: e.clientX, moved: false, r, w: tabInd.offsetWidth };
+    tabDrag = { x0: e.clientX, lastX: e.clientX, lastT: performance.now(), v: 0, moved: false, r, w: tabIndPos ? tabIndPos.w : tabInd.offsetWidth };
   });
   nav.addEventListener('pointermove', (e) => {
     if (!tabDrag) return;
-    if (!tabDrag.moved && Math.abs(e.clientX - tabDrag.x0) < 6) return;
-    if (!tabDrag.moved) { try { nav.setPointerCapture(e.pointerId); } catch (er) { /* rien */ } }
-    tabDrag.moved = true;
-    nav.classList.add('dragging');
-    const { r, w } = tabDrag;
-    const x = clamp(e.clientX - r.left - w / 2, 5, r.width - w - 5);
-    tabInd.classList.add('drag');
-    tabInd.style.transform = `translateX(${x}px) scale(1.12)`;
-    const i = clamp(Math.floor(((e.clientX - r.left) / r.width) * 3), 0, 2);
-    $$('.tabbar button').forEach((b, k) => b.classList.toggle('hover', k === i));
+    if (!tabDrag.moved && Math.abs(e.clientX - tabDrag.x0) < 4) return;
+    if (!tabDrag.moved) { try { nav.setPointerCapture(e.pointerId); } catch (er) { /* rien */ } tabDrag.moved = true; nav.classList.add('dragging'); tabInd.classList.add('drag'); clearTimeout(tabIndT); }
+    const { r, w } = tabDrag, now = performance.now();
+    tabDrag.v = (e.clientX - tabDrag.lastX) / Math.max(1, now - tabDrag.lastT); tabDrag.lastX = e.clientX; tabDrag.lastT = now;
+    const x = clamp(e.clientX - r.left - w / 2, 4, r.width - w - 4);
+    const stretch = 1 + Math.min(0.35, Math.abs(tabDrag.v) * 0.25);
+    tabInd.style.transition = 'none'; tabInd.style.width = w + 'px';
+    tabInd.style.transform = `translateX(${x}px) scaleX(${stretch.toFixed(3)})`;
+    const btns = $$('.tabbar button'), i = clamp(Math.floor(((e.clientX - r.left) / r.width) * btns.length), 0, btns.length - 1);
+    const t = btns[i].dataset.t;
+    if (t !== ui.tab) { ui.tab = t; render(); window.scrollTo(0, 0); haptic(); }
+    tabTip(x + w / 2);
   });
-  const end = (e) => {
+  const end = () => {
     if (!tabDrag) return;
     const d = tabDrag; tabDrag = null;
     nav.classList.remove('dragging'); tabInd.classList.remove('drag');
-    const hov = $('.tabbar button.hover');
-    $$('.tabbar button').forEach((b) => b.classList.remove('hover'));
-    if (d.moved && e.type === 'pointerup' && hov) {
-      tabBlockUntil = Date.now() + 400;
-      if (hov.dataset.t !== ui.tab) { ui.tab = hov.dataset.t; render(); window.scrollTo(0, 0); return; }
-    }
-    placeTabInd();
+    if (d.moved) tabBlockUntil = Date.now() + 400;
+    tabInd.style.transition = '';
+    placeTabInd(true, true);
   };
   nav.addEventListener('pointerup', end);
   nav.addEventListener('pointercancel', end);
@@ -740,12 +739,13 @@ function initTabbar() {
   window.addEventListener('resize', () => placeTabInd(false));
 }
 let tabIndPos = null, tabIndT = null;
-function placeTabInd(animate = true) {
-  if (!tabInd) return;
+function placeTabInd(animate = true, settle = false) {
+  if (!tabInd || tabDrag) return;
   const on = $('.tabbar button.on'); if (!on) return;
   const w = Math.round(on.offsetWidth * 0.8), x = on.offsetLeft + (on.offsetWidth - w) / 2;
   clearTimeout(tabIndT);
-  if (!animate || reduceMotion() || tabIndPos === null || Math.abs(tabIndPos.x - x) < 1) {
+  if (settle) { tabInd.style.width = w + 'px'; tabInd.style.transform = `translateX(${x}px)`; }
+  else if (!animate || reduceMotion() || tabIndPos === null || Math.abs(tabIndPos.x - x) < 1) {
     tabInd.style.transition = 'none'; tabInd.style.width = w + 'px'; tabInd.style.transform = `translateX(${x}px)`;
     void tabInd.offsetWidth; tabInd.style.transition = '';
   } else {
@@ -759,13 +759,15 @@ function placeTabInd(animate = true) {
 // Petite étiquette avec le nom de l'onglet, au-dessus de la pastille, qui s'efface toute seule
 const TAB_NAMES = { train: 'Entraînement', history: 'Historique', track: 'Suivi' };
 let tabTipT = null;
-function tabTip() {
+function tabTip(cx) {
   const on = $('.tabbar button.on'), bar = $('.tabbar'); if (!on || !bar) return;
   let tip = $('#tab-tip');
   if (!tip) { tip = document.createElement('div'); tip.id = 'tab-tip'; tip.setAttribute('aria-hidden', 'true'); bar.appendChild(tip); }
   tip.textContent = TAB_NAMES[ui.tab] || '';
   const r = on.getBoundingClientRect(), br = bar.getBoundingClientRect();
-  tip.style.left = (r.left - br.left + r.width / 2) + 'px';
+  const nr = $('.tabbar nav').getBoundingClientRect();
+  tip.style.left = (typeof cx === 'number' ? nr.left - br.left + cx : r.left - br.left + r.width / 2) + 'px';
+  if (tip.classList.contains('show') && typeof cx === 'number') { tip.textContent = TAB_NAMES[ui.tab] || ''; clearTimeout(tabTipT); tabTipT = setTimeout(() => tip.classList.remove('show'), 900); return; }
   tip.classList.remove('show'); void tip.offsetWidth; tip.classList.add('show');
   clearTimeout(tabTipT); tabTipT = setTimeout(() => tip.classList.remove('show'), 900);
 }
