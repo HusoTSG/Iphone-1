@@ -1474,3 +1474,8 @@ body::before { z-index: 46; }
 /* Séance : trait de séparation entre Abandonner (✕) et Terminer (✓) */
 .live-head .cap .done { position: relative; }
 .live-head .cap .done::before { content: ''; position: absolute; left: -2px; top: 50%; width: 1px; height: 22px; margin-top: -11px; background: color-mix(in srgb, var(--label) 22%, transparent); }
+/* Séance : ✕ et ✓ dans deux ronds séparés (plus de capsule commune ni de trait) */
+.live-head .cap { background: none !important; box-shadow: none !important; padding: 0 !important; gap: 10px !important; width: auto !important; }
+.live-head .cap .done::before { display: none !important; }
+.live-head .cap button, .live-head.compact .cap button { width: 48px !important; height: 48px !important; border-radius: 50% !important; background: var(--glass-bg) !important; margin: 0 !important; }
+.live-head.compact .cap button { width: 42px !important; height: 42px !important; }
