@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v107';
+const APP_VERSION = 'husofit-v108';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 function checkUpdate() {
   if (!/^https?:/.test(location.protocol)) return;
@@ -1073,7 +1073,7 @@ function renderLive() {
 function headLive() {
   if (!S.live || ui.liveOpen) { ui.chipIn = false; return ''; }
   const pop = !ui.chipIn; ui.chipIn = true;
-  return '<button class="head-live' + (pop && !reduceMotion() ? ' pop' : '') + '" data-a="liveOpen" aria-label="Rouvrir la séance"><svg viewBox="0 0 20 20"><circle class="bg" cx="10" cy="10" r="7.5" pathLength="100"/><circle class="fg" cx="10" cy="10" r="7.5" pathLength="100"/></svg><b></b><small></small></button>';
+  return '<button class="head-live' + (pop && !reduceMotion() ? ' pop' : '') + '" data-a="liveOpen" aria-label="Rouvrir la séance"><svg viewBox="0 0 20 20"><circle class="bg" cx="10" cy="10" r="7.5" pathLength="100"/><circle class="fg" cx="10" cy="10" r="7.5" pathLength="100"/></svg><b></b><i class="hl-sep"></i><small></small></button>';
 }
 function renderHeadLive() {
   const L = S.live;
@@ -1087,8 +1087,8 @@ function renderHeadLive() {
     const fg = w.querySelector('.fg'); fg.style.strokeDashoffset = String(100 * (1 - f)); fg.style.opacity = f > 0.005 ? '1' : '0';
     // puce : anneau, nom de la séance du jour, puis le temps
     const parts = L.name.split(/\s·\s/);
-    w.querySelector('b').textContent = parts.length > 1 ? parts.slice(1).join(' · ') : L.name;
-    w.querySelector('small').textContent = txt;
+    w.querySelector('b').textContent = txt;
+    w.querySelector('small').textContent = parts.length > 1 ? parts.slice(1).join(' · ') : L.name;
   });
   if (L && !ui.liveOpen && !$('.head-live')) { const h = $('#main header.large'); if (h) { /* la puce apparaît au prochain rendu */ } }
 }

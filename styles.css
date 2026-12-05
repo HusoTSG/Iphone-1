@@ -1288,3 +1288,11 @@ header.train-h:has(.head-live) .sub { display: none; }
 .head-live b, .head-live small { line-height: 1; display: inline-flex; align-items: center; }
 /* « Ajouter un exercice » : même cadre que « Terminer » */
 .live-body .btn.add-ex { align-self: stretch !important; width: 100%; min-height: 52px !important; font-size: 17px !important; justify-content: center; background: var(--card) !important; }
+/* Puce : anneau · temps | nom de la séance, tout aligné au centre */
+.head-live { height: 38px !important; padding: 0 14px 0 8px !important; gap: 0 !important; }
+.head-live svg { margin-right: 8px; }
+.head-live b { font-size: 15px !important; font-weight: 600; font-variant-numeric: tabular-nums; min-width: 2.5em; }
+.head-live .hl-sep { width: 1px; height: 16px; background: var(--label-3, rgba(127,127,127,.35)); margin: 0 10px; flex: none; }
+.head-live small { font-size: 15px !important; font-weight: 500 !important; color: var(--label) !important; }
+.head-live b, .head-live small { height: 38px; line-height: 38px !important; display: inline-block !important; }
+.head-live b { min-width: 0 !important; } .head-live svg { margin-right: 7px !important; }
