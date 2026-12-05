@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v125';
+const APP_VERSION = 'husofit-v126';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 function checkUpdate() {
   if (!/^https?:/.test(location.protocol)) return;
@@ -594,7 +594,7 @@ views.train = () => {
   const live = S.live ? `<div class="card" id="liveBanner"><div class="row"><div class="grow"><div class="overline">Séance en cours</div><h2>${esc(S.live.name)}</h2></div><span class="clock" style="font-size:17px">${fmtClock((Date.now() - S.live.startedAt) / 1000)}</span></div><div class="banner-btns"><button class="btn filled" data-a="liveOpen">Reprendre</button><button class="btn red" data-a="liveCancel">Abandonner</button></div></div>` : '';
   const doneSet = prog ? doneThisWeek(prog) : new Set();
   const weekDone = prog && prog.days.length && doneSet.size >= prog.days.length;
-  const hero = prog && nx && !S.live && !weekDone ? nx.day : null;
+  const hero = null; // séance du jour en grand : retirée à la demande
   const days = prog ? prog.days.filter((d) => !hero || d.id !== hero.id).map((d) => {
     const isNext = nx && !S.live && !weekDone && nx.day.id === d.id, isDone = doneSet.has(d.id);
     const v = isNext ? `<span class="next-pill">Prochain</span>` : isDone ? `<span class="done-dot" aria-label="Fait"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>` : '';
