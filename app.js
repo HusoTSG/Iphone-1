@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v109';
+const APP_VERSION = 'husofit-v110';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 function checkUpdate() {
   if (!/^https?:/.test(location.protocol)) return;
@@ -811,35 +811,34 @@ function absCircuitOf(i) {
 }
 // Affichage par tours : Tour 1 = série 1 de chaque exercice, sans repos entre eux
 function liveCircuit(idx) {
+  // Tableau : une ligne par exo, une colonne par tour ; une case en bas pour valider chaque tour
   const X = S.live.exercises;
   const tours = Math.max(...idx.map((i) => X[i].sets.length));
-  let html = '';
-  for (let k = 0; k < tours; k++) {
-    const members = idx.filter((i) => X[i].sets[k]);
-    const done = members.every((i) => X[i].sets[k].done);
-    const cur = !done && members.some((i) => X[i].sets[k].done) || (!done && (k === 0 || idx.every((i) => !X[i].sets[k - 1] || X[i].sets[k - 1].done)));
-    const tkey = `${idx[0]}-${k}`;
-    if (done && !(ui.tourOpen && ui.tourOpen[tkey])) {
-      html += `<button class="tour folded" data-tour="${tkey}" data-a="tourOpen" data-k="${tkey}"><span class="tour-h"><span>Tour ${k + 1}</span></span><span class="tour-sum">${members.length} exercices faits</span><span class="tour-ok">${ICON.check}</span></button>`;
-      continue;
+  const cols = `grid-template-columns:minmax(0,1fr) repeat(${tours}, 46px)`;
+  const tourDone = (k) => idx.every((i) => !X[i].sets[k] || X[i].sets[k].done);
+  const cur = Array.from({ length: tours }, (_, k) => k).find((k) => !tourDone(k));
+  let html = `<div class="cg" style="${cols}"><span></span>`;
+  for (let k = 0; k < tours; k++) html += `<span class="cg-h${k === cur ? ' cur' : ''}">T${k + 1}</span>`;
+  idx.forEach((i) => {
+    const e = X[i], ex = exById(e.exId), h = holdOf(e), prev = lastSetsFor(e.exId) || [];
+    const unit = h ? 's' : e.perSide ? 'reps / côté' : 'reps';
+    const kg = e.bw ? '' : (e.kg ? ` · ${nf(e.kg, 2)} kg` : '');
+    const tgt = e.repsT || String(e.target || '').split('×').pop().trim();
+    html += `<span class="cg-n"><span class="cg-t"><button class="tn" data-a="exHist" data-e="${i}">${esc(ex.name)}</button>${noteBtn(e.exId, true)}</span><span class="cg-s">${h ? `<button class="tour-hold" data-a="holdStart" data-e="${i}" aria-label="Lancer le chrono">${ICON.stopwatch}${h.hold} s</button>` : ''}<span>${h ? (e.bw ? (e.perSide ? 'par côté' : '') : kg.slice(3)) : `${esc(tgt)} ${unit}${kg}`}</span></span></span>`;
+    for (let k = 0; k < tours; k++) {
+      const st = e.sets[k];
+      if (!st) { html += '<span></span>'; continue; }
+      const p = prev[k];
+      const ph = p ? p.reps : k > 0 && e.sets[k - 1].reps !== '' ? e.sets[k - 1].reps : (e.repsT || '');
+      html += `<input class="cg-c${st.done ? ' on' : ''}" type="text" inputmode="numeric" id="ls-${i}-${k}-reps" value="${esc(st.reps)}" placeholder="${esc(ph)}" data-in="liveSet" data-e="${i}" data-s="${k}" data-f="reps" aria-label="${esc(ex.name)}, tour ${k + 1}">`;
     }
-    html += `<div class="tour${done ? ' done' : ''}${cur ? ' cur' : ''}" data-tour="${tkey}"><div class="tour-h"><span>Tour ${k + 1}</span>${done ? `<button class="tour-ok" data-a="tourOpen" data-k="${tkey}" aria-label="Replier">${ICON.check}</button>` : ''}</div>`;
-    members.forEach((i) => {
-      const e = X[i], ex = exById(e.exId), s = e.sets[k], prev = (lastSetsFor(e.exId) || [])[k];
-      const phKg = suggestKg(e, k);
-      const phR = prev ? prev.reps : k > 0 && e.sets[k - 1].reps !== '' ? e.sets[k - 1].reps : (e.repsT || '');
-      const h = holdOf(e);
-      const meta = h ? (h.sides > 1 ? 'chaque côté' : '') : cleanNote(e.note);
-      html += `<div class="tour-ex"><div class="tour-name"><button class="tn" data-a="exHist" data-e="${i}">${esc(ex.name)}</button>${noteBtn(e.exId, true)}${meta ? `<span class="tm">${esc(meta)}</span>` : ''}${h && !s.done ? `<button class="tour-hold" data-a="holdStart" data-e="${i}" data-s="${k}" aria-label="Lancer le chrono">${ICON.stopwatch}${h.hold} s</button>` : ''}</div>
-        <div class="uf-row${s.done ? ' done' : ''}${e.bw ? ' one' : ''}">
-          <label class="uf"><input type="text" inputmode="numeric" id="ls-${i}-${k}-reps" value="${esc(s.reps)}" placeholder="${esc(phR)}" data-in="liveSet" data-e="${i}" data-s="${k}" data-f="reps" aria-label="${h ? 'Secondes' : 'Répétitions'} ${esc(ex.name)} tour ${k + 1}"><span class="u">${h ? 's' : e.perSide ? 'reps / côté' : 'reps'}</span></label>
-          ${e.bw ? '' : `<label class="uf"><input type="text" inputmode="decimal" id="ls-${i}-${k}-kg" value="${esc(s.kg)}" placeholder="${esc(phKg)}" data-in="liveSet" data-e="${i}" data-s="${k}" data-f="kg" aria-label="Charge ${esc(ex.name)} tour ${k + 1}"><span class="u">kg</span></label>`}
-        </div></div>`;
-    });
-    html += done
-      ? `<button class="btn tour-btn undo" data-a="tourUndo" data-e="${idx[0]}" data-k="${k}">Annuler la validation</button></div>`
-      : `<button class="btn filled tour-btn" data-a="tourDone" data-e="${idx[0]}" data-k="${k}">${ICON.check}Valider le tour ${k + 1}</button></div>`;
+  });
+  html += '<span class="cg-v">Valider</span>';
+  for (let k = 0; k < tours; k++) {
+    const d = tourDone(k);
+    html += `<button class="cg-ok${d ? ' on' : ''}${k === cur ? ' cur' : ''}" data-a="${d ? 'tourUndo' : 'tourDone'}" data-e="${idx[0]}" data-k="${k}" aria-label="${d ? 'Annuler' : 'Valider'} le tour ${k + 1}">${ICON.check}</button>`;
   }
+  html += '</div>';
   return `<div class="circuit">${html}<button class="link small" data-a="tourAdd" data-e="${idx[0]}" style="align-self:flex-start;padding:0 4px">+ Ajouter un tour</button></div>`;
 }
 function liveExCard(e, i) {

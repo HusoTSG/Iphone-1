@@ -1301,3 +1301,43 @@ header.train-h:has(.head-live) .sub { display: none; }
 .hl-ring { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; margin: 0 !important; transform: none !important; }
 .hl-ring rect { fill: none; stroke: var(--blue); stroke-width: 2; stroke-dasharray: 100; stroke-linecap: round; transition: stroke-dashoffset .6s cubic-bezier(.32,.72,0,1); }
 .head-live svg.hl-ring { position: absolute !important; left: 0; top: 0; width: 100% !important; height: 100% !important; transform: none !important; margin: 0 !important; }
+
+/* Puce de l'accueil : plus de contour qui se remplit */
+.hl-ring { display: none !important; }
+
+/* ===== Circuit d'abdos : tableau + validation par tour, section violette ===== */
+.abs-group { --abs: #bf5af2; background: color-mix(in srgb, var(--abs) 9%, var(--card)) !important; border-radius: 22px !important;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--abs) 45%, transparent) !important; padding: 14px 14px 12px !important; gap: 12px !important; }
+.abs-h { color: var(--abs) !important; font-size: 13px !important; padding: 0 2px !important; }
+.abs-h svg { color: var(--abs); }
+.abs-sub { color: color-mix(in srgb, var(--abs) 70%, var(--label-2)) !important; }
+.circuit { gap: 10px !important; }
+.cg { display: grid; gap: 8px; align-items: center; }
+.cg-h { font-size: 12px; font-weight: 700; color: var(--label-2); text-align: center; }
+.cg-h.cur { color: var(--abs); }
+.cg-n { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+.cg-t { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.cg-t .tn { border: 0; background: none; padding: 0; font: inherit; font-size: 15px; font-weight: 600; color: var(--label); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.cg-t .tour-hold { margin-left: 2px; padding: 3px 7px; font-size: 12px; }
+.cg-s { font-size: 12px; color: var(--label-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cg-c { width: 46px; height: 38px; border-radius: 11px; border: 0; outline: none; text-align: center; padding: 0; background: var(--fill);
+  color: var(--label); font: inherit; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cg-c::placeholder { color: var(--label-2); opacity: .8; }
+.cg-c:focus { box-shadow: inset 0 0 0 2px var(--abs); }
+.cg-c.on { background: var(--green); color: #fff; }
+.cg-c.on::placeholder { color: #fff; }
+.cg-v { font-size: 12px; font-weight: 600; color: var(--label-2); }
+.cg-ok { width: 46px; height: 38px; border-radius: 11px; border: 1.5px dashed color-mix(in srgb, var(--label) 25%, transparent); background: transparent;
+  color: transparent; display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
+.cg-ok svg { width: 18px; height: 18px; }
+.cg-ok.cur { border: 1.5px solid var(--abs); color: var(--abs); background: color-mix(in srgb, var(--abs) 14%, transparent); }
+.cg-ok.on { border: 0; background: var(--green); color: #fff; }
+.cg-ok:active { transform: scale(.94); }
+.cg .cg-c { padding: 0 !important; min-width: 0 !important; width: 46px !important; text-indent: 0 !important; letter-spacing: -.2px; }
+.circuit > .link { align-self: flex-start !important; margin: 0 !important; text-align: left !important; width: auto !important; }
+.cg-t .note-btn, .cg-t [data-a="noteOpen"] { margin-left: 0 !important; }
+.circuit > .link.small { padding-left: 2px !important; }
+.cg-s { display: flex; align-items: center; gap: 6px; }
+.cg-s > span { overflow: hidden; text-overflow: ellipsis; }
+.cg-s .tour-hold { margin: 2px 0; padding: 2px 7px !important; font-size: 12px !important; flex: none; }
+.cg-s .tour-hold svg { width: 13px !important; height: 13px !important; }
