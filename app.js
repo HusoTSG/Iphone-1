@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v127';
+const APP_VERSION = 'husofit-v128';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 function checkUpdate() {
   if (!/^https?:/.test(location.protocol)) return;
@@ -562,10 +562,9 @@ const exIcon = (ex) => `<span class="ex-ic">${lineIcon(MUSCLE_LINE[ex.muscle] ||
 const WD_FULL = ['', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
 const dayLabel = (d) => {
   const parts = d.name.split(/\s·\s/);
-  const top = parts.length > 1 ? parts[0] : (d.weekday ? WD_FULL[d.weekday] : '');
   const title = parts.length > 1 ? parts.slice(1).join(' · ') : d.name;
   const abs = (d.exercises || []).some(isAbs) ? `<span class="abs-badge" title="Avec abdos" aria-label="avec abdos">${lineIcon('abs', 15)}</span>` : '';
-  return `${top ? `<span class="dk">${esc(top)}</span>` : ''}<span class="dn">${esc(title)}${abs}</span>`;
+  return `<span class="dn">${esc(title)}${abs}</span>`; // plus de jour affiché : seul le nom, centré
 };
 
 const views = {};

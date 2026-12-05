@@ -1492,3 +1492,7 @@ body::before { z-index: 46; }
 .week-done b { font-size: 20px; }
 .week-done span { font-size: 13.5px; color: color-mix(in srgb, var(--green) 55%, var(--label-2)); }
 .day-pills.wk-done .day-row { opacity: .72; }
+
+/* Accueil : plus de jour au-dessus du nom ; même hauteur de pilule, nom centré verticalement */
+.day-pills.fill .day-row { flex: 1 1 0 !important; align-items: center !important; }
+.day-pills.fill .day-row .main { display: flex; align-items: center; }
