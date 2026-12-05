@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v119';
+const APP_VERSION = 'husofit-v120';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 function checkUpdate() {
   if (!/^https?:/.test(location.protocol)) return;
@@ -843,10 +843,10 @@ function liveCircuit(idx) {
     }
     html += '</div>';
   });
-  html += `<div class="cc tk"><div class="cc-h"><span class="cc-u">tour</span></div>`;
+  html += `<div class="cc tk"><div class="cc-h"></div>`;
   for (let k = 0; k < tours; k++) {
     const d = tourDone(k);
-    html += `<span class="cv${!d && k === cur ? ' cur' : ''}"><button class="ct${d ? ' done' : k === cur ? ' cur' : ''}" data-a="${d ? 'tourUndo' : 'tourDone'}" data-e="${idx[0]}" data-k="${k}" aria-label="${d ? 'Annuler' : 'Valider'} le tour ${k + 1}">${d ? ICON.check : k + 1}</button></span>`;
+    html += `<span class="cv${!d && k === cur ? ' cur' : ''}"><button class="ct${d ? ' done' : k === cur ? ' cur' : ''}" data-a="${d ? 'tourUndo' : 'tourDone'}" data-e="${idx[0]}" data-k="${k}" aria-label="${d ? 'Annuler' : 'Valider'} le tour ${k + 1}">${d ? ICON.check : ''}</button></span>`;
   }
   html += '</div></div>';
   return `<div class="circuit simple">${html}<button class="link small" data-a="tourAdd" data-e="${idx[0]}">+ Ajouter un tour</button></div>`;

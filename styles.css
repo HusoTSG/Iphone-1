@@ -1449,3 +1449,9 @@ body::before { z-index: 46; }
 .cs-pill { padding: 0 9px !important; gap: 3px !important; }
 .circuit .cs-pill input { text-align: right !important; }
 .cs-pill { gap: 2px !important; padding: 0 10px 0 8px !important; }
+/* Coches du circuit : simples ronds, comme les séries des autres exos */
+.ct.cur { background: var(--fill-2) !important; box-shadow: none !important; }
+/* Pastille de charge : « kg » plus discret que le chiffre */
+.cs-pill small { font-size: 14px !important; font-weight: 500 !important; color: var(--label-2) !important; }
+.circuit .cs-pill input { font-weight: 600 !important; }
+.cs-pill { gap: 4px !important; }
