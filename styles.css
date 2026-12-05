@@ -1057,3 +1057,35 @@ button.ex-row { width: 100%; text-align: left; font: inherit; color: inherit; cu
 .note-btn:not(.has) { color: var(--label-2) !important; }
 /* Exercice au poids du corps : seulement les reps */
 .sets.uf-sets.bw { grid-template-columns: minmax(0, 1fr) 48px; }
+
+/* ===== Style « Claude + bleu » : gris plat, sans contours, très épuré ===== */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #1e1e1e; --card: #262626; --fill: rgba(255,255,255,.07); --sep: rgba(255,255,255,.06);
+    --glass-bg: #2a2a2a; --glass-solid: #2a2a2a; --glass-edge: transparent; --glass-hi: transparent; --glass-sel: #2e2e2e; --bar: #1e1e1e; }
+}
+:root[data-theme="dark"] { --bg: #1e1e1e; --card: #262626; --fill: rgba(255,255,255,.07); --sep: rgba(255,255,255,.06);
+  --glass-bg: #2a2a2a; --glass-solid: #2a2a2a; --glass-edge: transparent; --glass-hi: transparent; --glass-sel: #2e2e2e; --bar: #1e1e1e; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --bg: #f4f4f4; --card: #ffffff; --glass-bg: #ebebeb; --glass-solid: #ffffff; --glass-edge: transparent; --glass-hi: transparent; --glass-sel: #e4e4e4; } }
+:root[data-theme="light"] { --bg: #f4f4f4; --card: #ffffff; --glass-bg: #ebebeb; --glass-solid: #ffffff; --glass-edge: transparent; --glass-hi: transparent; --glass-sel: #e4e4e4; }
+/* surfaces sans contour ni ombre */
+.card, .group, .form-group, .exc, .day-row, .tour, .exc.folded { border: 0 !important; box-shadow: none !important; }
+.btn, .icon-btn, .chip, .segment, input[type="search"] { border-color: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.large h1 { font-size: 30px; }
+/* accueil : jours fait = petite coche grise, prochain = contour + pilule bleus */
+.day-row { border-radius: 18px !important; padding: 14px 18px !important; }
+.day-row.done { border: 0 !important; }
+.done-dot { background: var(--fill-2, rgba(255,255,255,.12)) !important; color: var(--label-2) !important; width: 26px; height: 26px; box-shadow: none !important; }
+.day-row.next { box-shadow: inset 0 0 0 1.5px var(--blue) !important; }
+.next-pill { font-size: 12px; letter-spacing: 0; font-weight: 700; padding: 6px 12px; }
+.day-row .chev { display: none; }
+.wp-bar i.on { background: var(--label) !important; }
+.wp-bar i.nx { background: var(--blue) !important; opacity: 1 !important; }
+/* barre du bas : icônes seules, pastille grise sous l'onglet actif, posée sur le fond */
+.tabbar { background: linear-gradient(to bottom, transparent, var(--bg) 35%) !important; border: 0 !important; box-shadow: none !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border-radius: 0 !important; left: 0 !important; right: 0 !important; max-width: none !important;
+  bottom: calc(0px - var(--vp-gap)) !important; padding: 18px 40px calc(env(safe-area-inset-bottom, 0px) + 10px); }
+.tabbar nav { max-width: 360px; margin: 0 auto; height: 52px; }
+.tabbar button { font-size: 0 !important; gap: 0 !important; color: var(--label-2); }
+.tabbar button.on { color: var(--label) !important; }
+.tab-ind { background: var(--glass-sel) !important; box-shadow: none !important; top: 2px !important; bottom: 2px !important; }
+.tabbar button svg { width: 26px; height: 26px; }
