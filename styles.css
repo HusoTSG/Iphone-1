@@ -1341,3 +1341,13 @@ header.train-h:has(.head-live) .sub { display: none; }
 .cg-s > span { overflow: hidden; text-overflow: ellipsis; }
 .cg-s .tour-hold { margin: 2px 0; padding: 2px 7px !important; font-size: 12px !important; flex: none; }
 .cg-s .tour-hold svg { width: 13px !important; height: 13px !important; }
+/* Circuit simple (reps fixes) : liste + une coche par tour */
+.circuit.simple .cs-list { display: flex; flex-direction: column; }
+.cs-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 2px; border-bottom: 1px solid color-mix(in srgb, var(--abs) 18%, transparent); }
+.cs-row:last-child { border-bottom: 0; }
+.cs-row .tn { border: 0; background: none; padding: 0; font: inherit; font-size: 16px; font-weight: 600; color: var(--label); text-align: left; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-r { font-size: 15px; color: var(--label-2); font-variant-numeric: tabular-nums; flex: none; }
+.cs-ticks { display: flex; justify-content: space-around; padding: 4px 0 0; }
+.cs-t { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cs-t small { font-size: 12px; font-weight: 600; color: var(--label-2); }
+.cs-t.cur small { color: var(--abs); }
