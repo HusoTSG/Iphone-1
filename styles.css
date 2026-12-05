@@ -1465,3 +1465,7 @@ body::before { z-index: 46; }
 .cv > * { position: relative; z-index: 2; }
 .cband + .cc { border-left: 0 !important; }
 .circuit .cs-pill input { font-variant-numeric: tabular-nums; max-width: 4.2em !important; }
+/* Reps des lombaires : même taille de chiffre avant et après validation ; pas de trait avant la colonne des coches */
+.circuit .cc-in { font-size: 20px !important; font-weight: 600 !important; }
+.cv b, .cv .hb b { font-size: 20px !important; font-weight: 600 !important; }
+.cc.tk { border-left: 0 !important; }
