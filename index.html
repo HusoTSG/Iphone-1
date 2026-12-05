@@ -28,16 +28,16 @@
 <link rel="stylesheet" href="styles.css">
 <style>
 /* Animation de lancement : le personnage fait une flexion, saute, puis l'écran bleu s'efface sur l'appli */
-#intro { position: fixed; inset: 0; z-index: 1000; pointer-events: none; background: linear-gradient(180deg, #0a84ff, #0060e0);
+#intro { position: fixed; inset: 0; z-index: 1000; pointer-events: none; background: radial-gradient(130% 70% at 30% 18%, #3a3a3e 0%, #1c1c1e 45%, #0b0b0c 100%);
   display: flex; align-items: center; justify-content: center; animation: intro-out .38s cubic-bezier(.4,0,.2,1) .9s forwards; }
-#intro img { display: block; width: 52vmin; transform-origin: 50% 55%; filter: drop-shadow(0 2.5vmin 4vmin rgba(0,20,80,.3));
+#intro img { display: block; width: 58vmin; transform-origin: 50% 60%; filter: drop-shadow(0 2vmin 4vmin rgba(0,0,0,.45));
   animation: intro-lift .9s cubic-bezier(.33,.9,.4,1) both; }
-/* L'haltère descend un peu, puis elle est soulevée d'un coup, et se repose */
+/* Le coureur prend son élan (petit recul), s'élance vers l'avant, puis se pose */
 @keyframes intro-lift {
   0%, 14% { transform: none; }
-  34% { transform: translateY(5%) rotate(7deg) scale(.97); }
-  60% { transform: translateY(-13%) rotate(-9deg) scale(1.05); }
-  78% { transform: translateY(0) rotate(2deg) scale(1); }
+  34% { transform: translate(-4%, 3%) rotate(-4deg) scale(.96); }
+  60% { transform: translate(7%, -6%) rotate(5deg) scale(1.05); }
+  78% { transform: translate(0, 0) rotate(-1deg) scale(1); }
   100% { transform: none; }
 }
 @keyframes intro-out { to { opacity: 0; transform: scale(1.08); } }
