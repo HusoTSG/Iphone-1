@@ -28,16 +28,17 @@
 <link rel="stylesheet" href="styles.css">
 <style>
 /* Animation de lancement : le personnage fait une flexion, saute, puis l'écran bleu s'efface sur l'appli */
-#intro { position: fixed; inset: 0; z-index: 1000; pointer-events: none; background: radial-gradient(130% 70% at 30% 18%, #3a3a3e 0%, #1c1c1e 45%, #0b0b0c 100%);
+#intro { position: fixed; inset: 0; z-index: 1000; pointer-events: none; background: #1e1e1e;
   display: flex; align-items: center; justify-content: center; animation: intro-out .38s cubic-bezier(.4,0,.2,1) .9s forwards; }
-#intro img { display: block; width: 58vmin; transform-origin: 50% 60%; filter: drop-shadow(0 2vmin 4vmin rgba(0,0,0,.45));
+#intro img { display: block; width: 42vmin; transform-origin: 50% 50%;
   animation: intro-lift .9s cubic-bezier(.33,.9,.4,1) both; }
-/* Le coureur prend son élan (petit recul), s'élance vers l'avant, puis se pose */
+/* Le logo bat comme un cœur (deux pulsations), puis l'écran s'efface */
 @keyframes intro-lift {
-  0%, 14% { transform: none; }
-  34% { transform: translate(-4%, 3%) rotate(-4deg) scale(.96); }
-  60% { transform: translate(7%, -6%) rotate(5deg) scale(1.05); }
-  78% { transform: translate(0, 0) rotate(-1deg) scale(1); }
+  0%, 12% { transform: none; }
+  26% { transform: scale(1.14); }
+  38% { transform: scale(.97); }
+  52% { transform: scale(1.09); }
+  68% { transform: scale(1); }
   100% { transform: none; }
 }
 @keyframes intro-out { to { opacity: 0; transform: scale(1.08); } }
@@ -46,7 +47,7 @@
 
 </head>
 <body>
-<div id="intro" aria-hidden="true"><img src="icons/logo.svg" alt=""></div>
+<div id="intro" aria-hidden="true"><img src="icons/logo.png" alt=""></div>
 <script>setTimeout(function(){var e=document.getElementById("intro");if(e)e.remove();},1400);</script>
 <div class="ambient" aria-hidden="true"></div>
 <main id="main" aria-live="polite"></main>
