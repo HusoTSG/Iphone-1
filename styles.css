@@ -1215,3 +1215,16 @@ button.ex-row { width: 100%; text-align: left; font: inherit; color: inherit; cu
 /* Barre de la semaine : mêmes couleurs que les cartes (fait = vert, prochain = bleu) */
 .wp-bar i.on { background: var(--green) !important; }
 .wp-bar i.nx { background: var(--blue) !important; opacity: 1 !important; }
+
+/* ===== Séance réduite : compteur dans l'onglet Entraînement ===== */
+.tabbar button.live-on > svg { display: none; }
+.tab-live { position: relative; width: 60px; height: 36px; display: inline-flex; align-items: center; justify-content: center; }
+.tab-live svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tab-live rect { fill: none; stroke-width: 2.5; }
+.tab-live .bg { stroke: var(--fill-2, rgba(255,255,255,.14)); }
+.tab-live .fg { stroke: var(--green); stroke-dasharray: 100; stroke-linecap: round; transition: stroke-dashoffset .5s linear; }
+.tab-live.rest .fg { stroke: var(--blue); }
+.tab-live b { position: relative; font-size: 13px; font-weight: 700; color: var(--label); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.tabbar button .tab-live svg { width: 100% !important; height: 100% !important; }
+.tabbar button .tab-live, .tabbar button .tab-live b { background: transparent !important; box-shadow: none !important; }
+.tabbar button.live-on { background: transparent !important; }

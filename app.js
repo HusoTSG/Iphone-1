@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v101';
+const APP_VERSION = 'husofit-v102';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 function checkUpdate() {
   if (!/^https?:/.test(location.protocol)) return;
@@ -1068,10 +1068,37 @@ function renderLive() {
   renderRest();
 }
 // Barre du bas : chrono de repos pendant la séance, et mini-lecteur partout dans l'appli quand la séance est réduite
+// Séance réduite : l'onglet Entraînement devient un petit compteur entouré d'un contour qui avance
+function renderTabLive() {
+  const btn = $('.tabbar button[data-t="train"]'); if (!btn) return;
+  const L = S.live, on = !!L && !ui.liveOpen;
+  btn.classList.toggle('live-on', on);
+  if (!on) return;
+  let w = btn.querySelector('.tab-live');
+  if (!w) {
+    w = document.createElement('span'); w.className = 'tab-live'; w.setAttribute('aria-hidden', 'true');
+    w.innerHTML = '<svg viewBox="0 0 60 36"><rect class="bg" x="1.5" y="1.5" width="57" height="33" rx="16.5" pathLength="100"/><rect class="fg" x="1.5" y="1.5" width="57" height="33" rx="16.5" pathLength="100"/></svg><b></b>';
+    btn.appendChild(w);
+  }
+  const resting = !!L.restEnd, paused = L.restPause != null;
+  let f, txt;
+  if (resting) {
+    const left = Math.max(0, (paused ? L.restPause : L.restEnd - Date.now()) / 1000);
+    f = clamp(left / (L.restTotal || 1), 0, 1); txt = fmtClock(Math.ceil(left));
+  } else {
+    const X = L.exercises, done = X.filter((e) => e.sets.length && e.sets.every((s) => s.done)).length;
+    f = X.length ? done / X.length : 0; txt = fmtClock((Date.now() - L.startedAt) / 1000);
+  }
+  w.classList.toggle('rest', resting);
+  const fg = w.querySelector('.fg'); fg.style.strokeDashoffset = String(100 * (1 - f)); fg.style.opacity = f > 0.005 ? '1' : '0';
+  w.querySelector('b').textContent = txt;
+  btn.setAttribute('aria-label', resting ? `Repos, ${txt} restant. Rouvrir la séance` : `Séance en cours, ${txt}. Rouvrir la séance`);
+}
 function renderRest() {
+  renderTabLive();
   const el = $('#rest'), L = S.live;
-  const mini = !!L && !ui.liveOpen;
-  if (!L || (!L.restEnd && !mini)) {
+  const mini = false;
+  if (!L || !ui.liveOpen || !L.restEnd) {
     document.body.classList.remove('has-mini');
     if (!el.hidden && el.dataset.mode && !reduceMotion()) {
       el.dataset.mode = ''; el.classList.remove('enter'); el.classList.add('leave');
@@ -1501,7 +1528,7 @@ const ACCENTS = [
 
 // ---------- Actions ----------
 const A = {
-  tab(el) { ui.tab = el.dataset.t; render(); window.scrollTo(0, 0); },
+  tab(el) { if (el.dataset.t === 'train' && S.live && !ui.liveOpen) { A.liveOpen(); return; } ui.tab = el.dataset.t; render(); window.scrollTo(0, 0); },
   closeSheet() { closeSheet(); },
   confirmOk() { const c = topSheet(); closeSheet(); c.onOk(); },
   settings() { settingsSheet(); },
