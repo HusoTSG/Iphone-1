@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v97';
+const APP_VERSION = 'husofit-v96';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 function checkUpdate() {
   if (!/^https?:/.test(location.protocol)) return;
@@ -556,10 +556,6 @@ const LINE = {
 const lineIcon = (k, size = 24) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${LINE[k] || LINE.dumbbell}</svg>`;
 const KIND_LINE = { upper: 'dumbbell', lower: 'leg', leg: 'leg', push: 'push', pull: 'pull', other: 'dumbbell' };
 const MUSCLE_LINE = { Pectoraux: 'push', Dos: 'pull', 'Épaules': 'press', Biceps: 'arm', Triceps: 'arm', Quadriceps: 'leg', Ischios: 'leg', Fessiers: 'leg', Mollets: 'leg', Abdos: 'abs', Cardio: 'heart' };
-// Une couleur par séance (jour de la semaine), pour donner de la couleur sans charger
-const DAY_COLORS = { 1: '#5b8def', 2: '#34c38f', 3: '#22b8cf', 4: '#ff9f43', 5: '#a77bf3', 6: '#ff6b81', 7: '#8e8e93' };
-const dayColor = (d) => (d && DAY_COLORS[d.weekday]) || '#8e8e93';
-const dayColorById = (dayId) => { for (const p of S.programs) { const d = p.days.find((x) => x.id === dayId); if (d) return dayColor(d); } return '#8e8e93'; };
 const dayIcon = (d) => `<span class="line-ic">${lineIcon(KIND_LINE[dayKind(d.name)], 26)}</span>`;
 const exIcon = (ex) => `<span class="ex-ic">${lineIcon(MUSCLE_LINE[ex.muscle] || 'dumbbell', 20)}</span>`;
 const WD_FULL = ['', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
@@ -579,10 +575,10 @@ views.train = () => {
   const days = prog ? prog.days.map((d) => {
     const isNext = nx && !S.live && nx.day.id === d.id, isDone = doneSet.has(d.id);
     const v = isNext ? `<span class="next-pill">Prochain</span>` : isDone ? `<span class="done-dot" aria-label="Fait"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>` : '';
-    return cell({ a: 'dayOpen', cls: `day-row${isNext ? ' next' : isDone ? ' done' : ''}`, data: `data-d="${d.id}" style="--c:${dayColor(d)}"`, badge: `<span class="day-tile">${lineIcon(KIND_LINE[dayKind(d.name)], 22)}</span>`, t: dayLabel(d), v });
+    return cell({ a: 'dayOpen', cls: `day-row${isNext ? ' next' : isDone ? ' done' : ''}`, data: `data-d="${d.id}"`, t: dayLabel(d), v });
   }).join('') : '';
   return `<header class="large train-h"><h1>Entraînement</h1><div class="row" style="gap:10px"><button class="icon-btn" data-a="moreMenu" aria-label="Plus d’options">${ICON.more}</button><button class="icon-btn" data-a="settings" aria-label="Réglages">${ICON.gear}</button></div></header>
-    ${prog ? `<div class="section prog-sec"><div class="week-prog" role="img" aria-label="${doneSet.size} séances sur ${prog.days.length} cette semaine"><div class="wp-top"><span>Cette semaine</span><b>${doneSet.size} sur ${prog.days.length}</b></div><div class="wp-bar">${prog.days.map((d) => `<i style="--c:${dayColor(d)}" class="${doneSet.has(d.id) ? 'on' : nx && nx.day.id === d.id ? 'nx' : ''}"></i>`).join('')}</div></div><div class="day-pills fill">${days}</div></div>` : '<div class="card"><h2>Aucun programme</h2><p class="muted small" style="margin:0">Touche ••• en haut pour créer un programme ou lancer une séance libre.</p></div>'}`;
+    ${prog ? `<div class="section prog-sec"><div class="week-prog" role="img" aria-label="${doneSet.size} séances sur ${prog.days.length} cette semaine"><div class="wp-top"><span>Cette semaine</span><b>${doneSet.size} sur ${prog.days.length}</b></div><div class="wp-bar">${prog.days.map((d) => `<i class="${doneSet.has(d.id) ? 'on' : nx && nx.day.id === d.id ? 'nx' : ''}"></i>`).join('')}</div></div><div class="day-pills fill">${days}</div></div>` : '<div class="card"><h2>Aucun programme</h2><p class="muted small" style="margin:0">Touche ••• en haut pour créer un programme ou lancer une séance libre.</p></div>'}`;
 };
 
 // ---------- Vue Historique ----------
@@ -1057,7 +1053,7 @@ function renderLive() {
   const opening = root.hidden || !cur || cur.classList.contains('leave');
   const L = S.live, sc = cur && !opening ? cur.scrollTop : 0;
   root.hidden = false; document.body.style.overflow = 'hidden'; document.body.classList.add('live-open');
-  root.innerHTML = `<div class="live" style="--c:${L.dayId ? dayColorById(L.dayId) : 'var(--blue)'}"><div class="live-head"><div class="in">
+  root.innerHTML = `<div class="live"><div class="live-head"><div class="in">
       <div class="left"><button class="icon-btn hb" data-a="liveMin" aria-label="Réduire la séance">${ICON.down}</button>
       <div class="mid">${(() => { const [a, ...b] = L.name.split(/\s·\s/); return b.length ? `<div class="k">${esc(a)}</div><div class="n">${esc(b.join(' · '))}</div>` : `<div class="n">${esc(L.name)}</div>`; })()}</div>
       </div><div class="tpill" aria-label="Durée de la séance"><svg class="tp-ring" aria-hidden="true"><rect class="bg"/><rect class="fg"/></svg>${ICON.stopwatch}<span class="clock" id="clock">${fmtClock((Date.now() - L.startedAt) / 1000)}</span></div>

@@ -1208,20 +1208,3 @@ button.ex-row { width: 100%; text-align: left; font: inherit; color: inherit; cu
 .tab-ind { transform-origin: 50% 50%; transition: transform .42s cubic-bezier(.34,1.4,.5,1), width .3s ease !important; }
 .tab-ind.drag { transition: none !important; }
 #tab-tip { transition: opacity .2s ease, transform .25s cubic-bezier(.32,.72,0,1); }
-
-/* ===== Couleurs : une couleur par séance ===== */
-.day-tile { width: 42px; height: 42px; border-radius: 13px; flex: none; display: inline-flex; align-items: center; justify-content: center;
-  color: var(--c); background: color-mix(in srgb, var(--c) 18%, transparent); }
-.day-row { gap: 14px !important; }
-.day-row.done .day-tile { opacity: .55; }
-.day-row.next { box-shadow: inset 0 0 0 1.5px var(--c) !important; }
-.day-row.next .next-pill { background: var(--c) !important; color: #fff !important; }
-.wp-bar i.on { background: var(--c) !important; }
-.wp-bar i.nx { background: color-mix(in srgb, var(--c) 45%, transparent) !important; }
-/* séance : icônes d'exercice et numéros dans la couleur du jour */
-.live .exc .ex-ic { color: var(--c) !important; background: color-mix(in srgb, var(--c) 16%, transparent) !important; }
-.live .live-head .mid .k { color: var(--c) !important; }
-.live .tp-ring .fg { stroke: var(--c); }
-.live .tpill > svg:not(.tp-ring) { color: var(--c) !important; }
-/* liste des exos d'un jour : icônes en couleur */
-.sheet .ex-row .ex-ic { color: var(--blue) !important; background: color-mix(in srgb, var(--blue) 14%, transparent) !important; }
