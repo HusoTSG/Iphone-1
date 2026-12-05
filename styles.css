@@ -1469,3 +1469,8 @@ body::before { z-index: 46; }
 .circuit .cc-in { font-size: 20px !important; font-weight: 600 !important; }
 .cv b, .cv .hb b { font-size: 20px !important; font-weight: 600 !important; }
 .cc.tk { border-left: 0 !important; }
+/* « 11 » sans trou : chiffres proportionnels dans le circuit */
+.cv b, .circuit .cc-in { font-variant-numeric: proportional-nums !important; }
+/* Séance : trait de séparation entre Abandonner (✕) et Terminer (✓) */
+.live-head .cap .done { position: relative; }
+.live-head .cap .done::before { content: ''; position: absolute; left: -2px; top: 50%; width: 1px; height: 22px; margin-top: -11px; background: color-mix(in srgb, var(--label) 22%, transparent); }
