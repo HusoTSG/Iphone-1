@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v105';
+const APP_VERSION = 'husofit-v106';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 function checkUpdate() {
   if (!/^https?:/.test(location.protocol)) return;
@@ -1085,9 +1085,10 @@ function renderHeadLive() {
     else { const X = L.exercises, done = X.filter((e) => e.sets.length && e.sets.every((s) => s.done)).length; f = X.length ? done / X.length : 0; txt = fmtClock((Date.now() - L.startedAt) / 1000); }
     w.classList.toggle('resting', resting);
     const fg = w.querySelector('.fg'); fg.style.strokeDashoffset = String(100 * (1 - f)); fg.style.opacity = f > 0.005 ? '1' : '0';
-    w.querySelector('b').textContent = txt;
-
-    w.querySelector('small').textContent = '· En cours';
+    // puce : anneau, nom de la séance du jour, puis le temps
+    const parts = L.name.split(/\s·\s/);
+    w.querySelector('b').textContent = parts.length > 1 ? parts.slice(1).join(' · ') : L.name;
+    w.querySelector('small').textContent = txt;
   });
   if (L && !ui.liveOpen && !$('.head-live')) { const h = $('#main header.large'); if (h) { /* la puce apparaît au prochain rendu */ } }
 }

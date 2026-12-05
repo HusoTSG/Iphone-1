@@ -1269,3 +1269,7 @@ header.train-h:has(.head-live) .sub { display: none; }
 .head-live.pop svg { animation: chip-ring .6s cubic-bezier(.32,.72,0,1) .34s both; }
 .head-live.pop b, .head-live.pop small { animation: chip-txt .35s ease .55s both; }
 .train-h .row .head-live { max-width: none !important; } .head-live small { overflow: visible; }
+/* puce : anneau un peu plus grand, nom en gras, temps en gris */
+.head-live { gap: 8px !important; padding-left: 7px !important; }
+.head-live svg { width: 24px !important; height: 24px !important; }
+.head-live small { font-size: 14px !important; font-weight: 500 !important; font-variant-numeric: tabular-nums; }
