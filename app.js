@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v103';
+const APP_VERSION = 'husofit-v104';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 function checkUpdate() {
   if (!/^https?:/.test(location.protocol)) return;
@@ -577,7 +577,7 @@ views.train = () => {
     const v = isNext ? `<span class="next-pill">Prochain</span>` : isDone ? `<span class="done-dot" aria-label="Fait"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>` : '';
     return cell({ a: 'dayOpen', cls: `day-row${isNext ? ' next' : isDone ? ' done' : ''}`, data: `data-d="${d.id}"`, t: dayLabel(d), v });
   }).join('') : '';
-  return `<header class="large train-h"><h1>Entraînement</h1><div class="row" style="gap:10px">${headLive()}<button class="icon-btn" data-a="moreMenu" aria-label="Plus d’options">${ICON.more}</button><button class="icon-btn" data-a="settings" aria-label="Réglages">${ICON.gear}</button></div></header>
+  return `<header class="large train-h"><h1>Entraînement</h1><div class="row" style="gap:10px">${headLive()}<button class="icon-btn" data-a="settings" aria-label="Réglages">${ICON.gear}</button></div></header>
     ${prog ? `<div class="section prog-sec"><div class="week-prog" role="img" aria-label="${doneSet.size} séances sur ${prog.days.length} cette semaine"><div class="wp-top"><span>Cette semaine</span><b>${doneSet.size} sur ${prog.days.length}</b></div><div class="wp-bar">${prog.days.map((d) => `<i class="${nx && !S.live && nx.day.id === d.id ? 'nx' : doneSet.has(d.id) ? 'on' : ''}"></i>`).join('')}</div></div><div class="day-pills fill">${days}</div></div>` : '<div class="card"><h2>Aucun programme</h2><p class="muted small" style="margin:0">Touche ••• en haut pour créer un programme ou lancer une séance libre.</p></div>'}`;
 };
 
@@ -1072,7 +1072,7 @@ function renderLive() {
 // Séance réduite : petite puce en haut de chaque onglet (mini anneau + temps), on la touche pour rouvrir
 function headLive() {
   if (!S.live || ui.liveOpen) return '';
-  return '<button class="head-live" data-a="liveOpen" aria-label="Rouvrir la séance"><svg viewBox="0 0 20 20"><circle class="bg" cx="10" cy="10" r="7.5" pathLength="100"/><circle class="fg" cx="10" cy="10" r="7.5" pathLength="100"/></svg><b></b></button>';
+  return '<button class="head-live" data-a="liveOpen" aria-label="Rouvrir la séance"><svg viewBox="0 0 20 20"><circle class="bg" cx="10" cy="10" r="7.5" pathLength="100"/><circle class="fg" cx="10" cy="10" r="7.5" pathLength="100"/></svg><b></b><small></small></button>';
 }
 function renderHeadLive() {
   const L = S.live;
@@ -1085,6 +1085,10 @@ function renderHeadLive() {
     w.classList.toggle('resting', resting);
     const fg = w.querySelector('.fg'); fg.style.strokeDashoffset = String(100 * (1 - f)); fg.style.opacity = f > 0.005 ? '1' : '0';
     w.querySelector('b').textContent = txt;
+    // prochain exercice et sa série (ex. « Squat S2 »)
+    let nxt = '';
+    for (const e of L.exercises) { const k = e.sets.findIndex((s) => !s.done); if (k >= 0) { nxt = `${exById(e.exId).name} S${k + 1}`; break; } }
+    const sm = w.querySelector('small'); sm.textContent = nxt ? `· ${nxt}` : '· Terminé';
   });
   if (L && !ui.liveOpen && !$('.head-live')) { const h = $('#main header.large'); if (h) { /* la puce apparaît au prochain rendu */ } }
 }
@@ -1434,6 +1438,7 @@ function sessionSheet(id) {
 function settingsSheet() {
   openSheet({
     render: () => `${sheetHead('Réglages')}
+      <div class="group">${cell({ a: 'menuFree', t: 'Séance libre' })}${cell({ a: 'menuLib', t: 'Exercices et records' })}${cell({ a: 'menuProgs', t: 'Programmes' })}${activeProgram() ? cell({ a: 'menuDayAdd', t: 'Ajouter une journée' }) : ''}</div>
       <div class="section"><div class="section-h">Séance</div><div class="form-group">
         <div class="fr"><label for="s-rest">Repos par défaut</label><select id="s-rest" data-change="setting" data-k="rest" style="width:auto;background:transparent">${[45, 60, 90, 120, 150, 180, 240].map((v) => `<option value="${v}" ${S.settings.rest === v ? 'selected' : ''}>${fmtRest(v)}</option>`).join('')}</select></div>
         <div class="fr"><label for="s-bar">Barre</label><select id="s-bar" data-change="setting" data-k="bar" style="width:auto;background:transparent">${[20, 15, 10].map((v) => `<option value="${v}" ${S.settings.bar === v ? 'selected' : ''}>${v} kg</option>`).join('')}</select></div></div></div>

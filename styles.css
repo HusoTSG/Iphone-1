@@ -1246,3 +1246,18 @@ header.train-h:has(.head-live) h1 { font-size: 26px !important; white-space: now
 header.train-h:has(.head-live) .row { gap: 8px !important; }
 header.train-h:has(.head-live) .icon-btn { width: 40px !important; height: 40px !important; }
 header.train-h { gap: 10px; }
+
+/* puce : temps + prochain exo en gris, coupé proprement si trop long */
+.head-live { max-width: 62vw; min-width: 0; }
+.head-live small { font-size: 13px; font-weight: 500; color: var(--label-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+header.train-h { min-width: 0; }
+header.train-h > h1, header.train-h > div:first-child { flex: none; }
+header.train-h > div:first-child { flex: 1 1 auto !important; min-width: 0; }
+header.train-h > div:first-child .sub { white-space: normal; }
+header.train-h .row { min-width: 0; flex: 0 1 auto; }
+.head-live { flex: 0 1 auto !important; overflow: hidden; max-width: 58vw; }
+.head-live svg, .head-live b { flex: none; }
+.train-h .row .head-live { max-width: calc(100vw - 32px - 175px - 52px); }
+header.train-h:has(.head-live) h1 { font-size: 24px !important; }
+header.train-h:has(.head-live) .sub { display: none; }
+.train-h .row .head-live { max-width: calc(100vw - 32px - 150px - 54px) !important; }
