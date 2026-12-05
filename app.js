@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v93';
+const APP_VERSION = 'husofit-v94';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 function checkUpdate() {
   if (!/^https?:/.test(location.protocol)) return;
@@ -1463,7 +1463,7 @@ function applyTheme() {
 }
 // Couleurs principales au choix (teintes système d'Apple, version claire / sombre)
 const ACCENTS = [
-  { id: 'blue', name: 'Bleu', light: '#007aff', dark: '#0a84ff' },
+  { id: 'blue', name: 'Bleu', light: '#3570d4', dark: '#417cda' },
   { id: 'indigo', name: 'Indigo', light: '#5856d6', dark: '#5e5ce6' },
   { id: 'orange', name: 'Orange', light: '#ff9500', dark: '#ff9f0a' },
   { id: 'pink', name: 'Rose', light: '#ff2d55', dark: '#ff375f' },

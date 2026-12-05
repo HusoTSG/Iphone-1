@@ -1166,3 +1166,26 @@ button.ex-row { width: 100%; text-align: left; font: inherit; color: inherit; cu
 .ex-row { gap: 14px !important; }
 .uf { align-items: center !important; } .uf .u { align-self: center !important; line-height: 1 !important; }
 .uf .u { padding-top: 4px; }
+
+/* ===== Rectangles arrondis + bleu et rouge doux (comme l'app Claude) ===== */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --blue: #417cda; --red: #e8766c; } }
+:root[data-theme="dark"] { --blue: #417cda; --red: #e8766c; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --blue: #3570d4; --red: #d4493d; } }
+:root[data-theme="light"] { --blue: #3570d4; --red: #d4493d; }
+/* boutons : rectangles arrondis */
+.btn, .btn.sm, .btn.block, .btn.filled, .btn.red, .btn.tour-btn, .btn.hold-btn, .rest .btn, .hold-btns .btn, .hold-adj .btn, .banner-btns .btn { border-radius: 14px !important; }
+.btn.sm, .rest .btn { border-radius: 11px !important; }
+.next-pill { border-radius: 8px !important; }
+.segment { border-radius: 12px !important; }
+.segment button { border-radius: 9px !important; }
+.chip { border-radius: 10px !important; }
+.tour-hold { border-radius: 9px !important; }
+.pill { border-radius: 7px !important; }
+.tab-ind { border-radius: 14px !important; }
+.tabbar button { border-radius: 14px !important; }
+/* bouton rouge façon « Se déconnecter » : fond gris, texte rouge */
+.btn.red { background: var(--card) !important; color: var(--red) !important; box-shadow: none !important; font-weight: 500 !important; }
+.sheet .btn.red { background: var(--card) !important; }
+.cell.danger { color: var(--red) !important; }
+/* bleu plein : texte blanc, sans reflet */
+.btn.filled { box-shadow: none !important; }
