@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v108';
+const APP_VERSION = 'husofit-v109';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 function checkUpdate() {
   if (!/^https?:/.test(location.protocol)) return;
@@ -1073,7 +1073,7 @@ function renderLive() {
 function headLive() {
   if (!S.live || ui.liveOpen) { ui.chipIn = false; return ''; }
   const pop = !ui.chipIn; ui.chipIn = true;
-  return '<button class="head-live' + (pop && !reduceMotion() ? ' pop' : '') + '" data-a="liveOpen" aria-label="Rouvrir la séance"><svg viewBox="0 0 20 20"><circle class="bg" cx="10" cy="10" r="7.5" pathLength="100"/><circle class="fg" cx="10" cy="10" r="7.5" pathLength="100"/></svg><b></b><i class="hl-sep"></i><small></small></button>';
+  return '<button class="head-live' + (pop && !reduceMotion() ? ' pop' : '') + '" data-a="liveOpen" aria-label="Rouvrir la séance"><svg viewBox="0 0 20 20"><circle class="bg" cx="10" cy="10" r="7.5" pathLength="100"/><circle class="fg" cx="10" cy="10" r="7.5" pathLength="100"/></svg><b></b><i class="hl-sep"></i><small></small><svg class="hl-ring" aria-hidden="true"><rect pathLength="100"/></svg></button>';
 }
 function renderHeadLive() {
   const L = S.live;
@@ -1088,6 +1088,11 @@ function renderHeadLive() {
     // puce : anneau, nom de la séance du jour, puis le temps
     const parts = L.name.split(/\s·\s/);
     w.querySelector('b').textContent = txt;
+    // contour bleu qui se remplit au fil des séries validées
+    const all = L.exercises.reduce((a, e) => a + e.sets.length, 0), dn = L.exercises.reduce((a, e) => a + e.sets.filter((s) => s.done).length, 0);
+    const rr = w.querySelector('.hl-ring rect'), W = w.offsetWidth, H = w.offsetHeight;
+    if (rr && W) { rr.setAttribute('x', 1); rr.setAttribute('y', 1); rr.setAttribute('width', W - 2); rr.setAttribute('height', H - 2); rr.setAttribute('rx', (H - 2) / 2);
+      const p = all ? dn / all : 0; rr.style.strokeDashoffset = String(100 * (1 - p)); rr.style.opacity = p > 0 ? '1' : '0'; }
     w.querySelector('small').textContent = parts.length > 1 ? parts.slice(1).join(' · ') : L.name;
   });
   if (L && !ui.liveOpen && !$('.head-live')) { const h = $('#main header.large'); if (h) { /* la puce apparaît au prochain rendu */ } }
