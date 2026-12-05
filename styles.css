@@ -1430,3 +1430,22 @@ header.train-h:has(.head-live) .sub { display: none; }
 body::before { z-index: 46; }
 /* Vraie barre unie (pas un pseudo-élément) sous la barre d'état : iOS 26 s'en sert pour la couleur au lieu de flouter */
 #topbar { position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 46; pointer-events: none; }
+/* ===== Circuit : traits entre colonnes, tour en cours surligné sur toute la ligne ===== */
+.cw { gap: 0 !important; }
+.cc { background: none !important; border-radius: 0 !important; padding: 2px 6px !important; border-left: 1px solid color-mix(in srgb, var(--abs) 24%, transparent); }
+.cc:first-child { border-left: 0; }
+.cc.tk { padding: 2px 6px !important; }
+.cv { height: 46px; margin: 0 -6px; padding: 0 6px; border-radius: 0 !important; }
+.cv.cur { background: color-mix(in srgb, var(--abs) 16%, transparent) !important; }
+.cc:first-child .cv.cur { border-radius: 12px 0 0 12px !important; }
+.cc.tk .cv.cur { border-radius: 0 12px 12px 0 !important; }
+.cv > b, .cv > .hb, .cv > .cc-in { width: 100%; }
+.cv > b { justify-content: center; }
+.circuit .cc-in { width: 100% !important; max-width: 72px; height: 36px !important; }
+.cv .hb { height: 36px; max-width: 86px; }
+.cc-h { padding-bottom: 6px; }
+.ct { flex: none; width: 36px !important; height: 36px !important; }
+.circuit .cs-pill input { text-align: center !important; }
+.cs-pill { padding: 0 9px !important; gap: 3px !important; }
+.circuit .cs-pill input { text-align: right !important; }
+.cs-pill { gap: 2px !important; padding: 0 10px 0 8px !important; }

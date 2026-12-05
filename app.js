@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v118';
+const APP_VERSION = 'husofit-v119';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 function checkUpdate() {
   if (!/^https?:/.test(location.protocol)) return;
@@ -821,11 +821,11 @@ function liveCircuit(idx) {
   const anyKg = idx.some((i) => !X[i].bw);
   const short = (n) => /lombaire/i.test(n) ? 'Lombaires' : n.split(' ')[0];
   const cls = (k, st) => `cv${st && st.done ? ' done' : k === cur ? ' cur' : ''}`;
-  let html = `<div class="cw" style="grid-template-columns:repeat(${idx.length}, minmax(0,1fr)) 44px">`;
+  let html = `<div class="cw" style="grid-template-columns:repeat(${idx.length}, minmax(0,1fr)) 52px">`;
   idx.forEach((i) => {
     const e = X[i], h = holdOf(e), side = e.perSide || (h && h.sides > 1) ? ' / côté' : '';
     const v = (e.sets.find((s) => s.kg !== '') || {}).kg || suggestKg(e, 0);
-    const pill = e.bw ? (anyKg ? '<span class="cs-pill ghost"></span>' : '') : `<label class="cs-pill"><input type="text" inputmode="decimal" value="${esc(v)}" style="width:${String(v).length * 0.9 + 0.2}ch" data-in="circKg" data-e="${i}" aria-label="Charge ${esc(exById(e.exId).name)}"><small>kg</small></label>`;
+    const pill = e.bw ? (anyKg ? '<span class="cs-pill ghost"></span>' : '') : `<label class="cs-pill"><input type="text" inputmode="decimal" value="${esc(v)}" style="width:${String(v).length * 0.8}ch" data-in="circKg" data-e="${i}" aria-label="Charge ${esc(exById(e.exId).name)}"><small>kg</small></label>`;
     html += `<div class="cc"><div class="cc-h"><button class="cc-n" data-a="exHist" data-e="${i}">${esc(short(exById(e.exId).name))}</button>${pill}<span class="cc-u">${h ? 's' : 'reps'}${side}</span></div>`;
     for (let k = 0; k < tours; k++) {
       const st = e.sets[k];
@@ -846,7 +846,7 @@ function liveCircuit(idx) {
   html += `<div class="cc tk"><div class="cc-h"><span class="cc-u">tour</span></div>`;
   for (let k = 0; k < tours; k++) {
     const d = tourDone(k);
-    html += `<span class="cv"><button class="ct${d ? ' done' : k === cur ? ' cur' : ''}" data-a="${d ? 'tourUndo' : 'tourDone'}" data-e="${idx[0]}" data-k="${k}" aria-label="${d ? 'Annuler' : 'Valider'} le tour ${k + 1}">${d ? ICON.check : k + 1}</button></span>`;
+    html += `<span class="cv${!d && k === cur ? ' cur' : ''}"><button class="ct${d ? ' done' : k === cur ? ' cur' : ''}" data-a="${d ? 'tourUndo' : 'tourDone'}" data-e="${idx[0]}" data-k="${k}" aria-label="${d ? 'Annuler' : 'Valider'} le tour ${k + 1}">${d ? ICON.check : k + 1}</button></span>`;
   }
   html += '</div></div>';
   return `<div class="circuit simple">${html}<button class="link small" data-a="tourAdd" data-e="${idx[0]}">+ Ajouter un tour</button></div>`;
@@ -1780,7 +1780,7 @@ const A = {
 };
 
 const IN = {
-  circKg(el) { el.style.width = `${Math.max(1, el.value.length) * 0.9 + 0.2}ch`; S.live.exercises[+el.dataset.e].sets.forEach((s) => { if (!s.done) s.kg = el.value.trim(); }); save(); },
+  circKg(el) { el.style.width = `${Math.max(1, el.value.length) * 0.8}ch`; S.live.exercises[+el.dataset.e].sets.forEach((s) => { if (!s.done) s.kg = el.value.trim(); }); save(); },
   liveSet(el) { S.live.exercises[+el.dataset.e].sets[+el.dataset.s][el.dataset.f] = el.value.trim(); save(); },
   pickerQuery(el) { const c = topSheet(); c.query = el.value; $('#pickRes', c.el).innerHTML = c.results(); },
   plateKg(el) { const c = topSheet(); c.kg = num(el.value) || 0; $('#plRes', c.el).innerHTML = c.result(); },
