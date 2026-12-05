@@ -1351,3 +1351,17 @@ header.train-h:has(.head-live) .sub { display: none; }
 .cs-t { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .cs-t small { font-size: 12px; font-weight: 600; color: var(--label-2); }
 .cs-t.cur small { color: var(--abs); }
+/* Circuit simple, version « comme les séries » */
+.circuit.simple { gap: 6px !important; }
+.cs-h, .cs-s { display: grid; align-items: center; text-align: center; column-gap: 4px; }
+.cs-h { font-size: 11px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; color: var(--label-2); padding-bottom: 2px; }
+.cs-h button { border: 0; background: none; padding: 0; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-s { min-height: 46px; border-radius: 13px; transition: background .2s; }
+.cs-s.done { background: color-mix(in srgb, var(--green) 15%, transparent); }
+.cs-s.cur { background: color-mix(in srgb, var(--abs) 15%, transparent); }
+.cs-s .k { font-size: 14px; color: var(--label-2); font-variant-numeric: tabular-nums; }
+.cs-s > span:not(.k) { display: flex; align-items: baseline; justify-content: center; gap: 3px; min-width: 0; white-space: nowrap; }
+.cs-s b { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--label); }
+.cs-s small { font-size: 11px; color: var(--label-2); }
+.cs-s .tick { justify-self: center; }
+.cs-h, .cs-s { padding-left: 2px; padding-right: 6px; } .cs-s .tick { width: 34px; height: 34px; }

@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v111';
+const APP_VERSION = 'husofit-v112';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 function checkUpdate() {
   if (!/^https?:/.test(location.protocol)) return;
@@ -818,14 +818,15 @@ function liveCircuit(idx) {
   const tourDone = (k) => idx.every((i) => !X[i].sets[k] || X[i].sets[k].done);
   const cur = Array.from({ length: tours }, (_, k) => k).find((k) => !tourDone(k));
   if (idx.every((i) => X[i].bw && X[i].repsT && !holdOf(X[i]))) {
-    // Reps fixes au poids du corps : la liste des exos, puis une coche par tour (comme les séries des autres exos)
-    const rows = idx.map((i) => { const e = X[i]; return `<div class="cs-row"><button class="tn" data-a="exHist" data-e="${i}">${esc(exById(e.exId).name)}</button><span class="cs-r">${esc(e.repsT)} reps${e.perSide ? ' / côté' : ''}</span></div>`; }).join('');
-    let ticks = '';
+    // Reps fixes au poids du corps : une ligne par tour, comme le tableau des séries, coche à droite
+    const cols = `grid-template-columns:30px repeat(${idx.length}, minmax(0,1fr)) 40px`;
+    const short = (i) => exById(X[i].exId).name.split(' ')[0];
+    let html = `<div class="cs-h" style="${cols}"><span>Tour</span>${idx.map((i) => `<button data-a="exHist" data-e="${i}">${esc(short(i))}</button>`).join('')}<span></span></div>`;
     for (let k = 0; k < tours; k++) {
       const d = tourDone(k);
-      ticks += `<span class="cs-t${k === cur ? ' cur' : ''}"><small>Tour ${k + 1}</small><button class="tick ${d ? 'on' : ''}" data-a="${d ? 'tourUndo' : 'tourDone'}" data-e="${idx[0]}" data-k="${k}" aria-label="${d ? 'Annuler' : 'Valider'} le tour ${k + 1}">${ICON.check}</button></span>`;
+      html += `<div class="cs-s${d ? ' done' : k === cur ? ' cur' : ''}" style="${cols}"><span class="k">${k + 1}</span>${idx.map((i) => { const e = X[i]; return e.sets[k] ? `<span><b>${esc(e.repsT)}</b><small>reps${e.perSide ? '/côté' : ''}</small></span>` : '<span></span>'; }).join('')}<button class="tick ${d ? 'on' : ''}" data-a="${d ? 'tourUndo' : 'tourDone'}" data-e="${idx[0]}" data-k="${k}" aria-label="${d ? 'Annuler' : 'Valider'} le tour ${k + 1}">${ICON.check}</button></div>`;
     }
-    return `<div class="circuit simple"><div class="cs-list">${rows}</div><div class="cs-ticks">${ticks}</div><button class="link small" data-a="tourAdd" data-e="${idx[0]}">+ Ajouter un tour</button></div>`;
+    return `<div class="circuit simple">${html}<button class="link small" data-a="tourAdd" data-e="${idx[0]}">+ Ajouter un tour</button></div>`;
   }
   let html = `<div class="cg" style="${cols}"><span></span>`;
   for (let k = 0; k < tours; k++) html += `<span class="cg-h${k === cur ? ' cur' : ''}">T${k + 1}</span>`;
