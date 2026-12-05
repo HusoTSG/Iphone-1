@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v114';
+const APP_VERSION = 'husofit-v115';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 function checkUpdate() {
   if (!/^https?:/.test(location.protocol)) return;
@@ -812,35 +812,43 @@ function absCircuitOf(i) {
 }
 // Affichage par tours : Tour 1 = série 1 de chaque exercice, sans repos entre eux
 function liveCircuit(idx) {
-  // Une ligne par tour (comme les séries), coche à droite. Exo fixe : reps écrites ; exo qui progresse : reps à saisir et charge en tête de colonne
+  // Une colonne par exo (nom, charge, unité puis ses tours), et à droite une coche par tour avec son numéro
   const X = S.live.exercises;
   const tours = Math.max(...idx.map((i) => X[i].sets.length));
   const tourDone = (k) => idx.every((i) => !X[i].sets[k] || X[i].sets[k].done);
   const cur = Array.from({ length: tours }, (_, k) => k).find((k) => !tourDone(k));
   const fixed = (e) => (e.bw || e.fixed) && (e.repsT || holdOf(e));
-  const cols = `grid-template-columns:30px repeat(${idx.length}, minmax(0,1fr)) 40px`;
-  const short = (i) => { const n = exById(X[i].exId).name; return /lombaire/i.test(n) ? 'Lombaires' : n.split(' ')[0]; };
-  const kgPill = (i) => {
-    const e = X[i]; if (e.bw) return '';
+  const anyKg = idx.some((i) => !X[i].bw);
+  const short = (n) => /lombaire/i.test(n) ? 'Lombaires' : n.split(' ')[0];
+  const cls = (k, st) => `cv${st && st.done ? ' done' : k === cur ? ' cur' : ''}`;
+  let html = `<div class="cw" style="grid-template-columns:repeat(${idx.length}, minmax(0,1fr)) 44px">`;
+  idx.forEach((i) => {
+    const e = X[i], h = holdOf(e), side = e.perSide || (h && h.sides > 1) ? ' / côté' : '';
     const v = (e.sets.find((s) => s.kg !== '') || {}).kg || suggestKg(e, 0);
-    return `<label class="cs-pill"><input type="text" inputmode="decimal" value="${esc(v)}" style="width:${String(v).length * 0.9 + 0.2}ch" data-in="circKg" data-e="${i}" aria-label="Charge ${esc(exById(e.exId).name)}"><small>kg</small></label>`;
-  };
-  let html = `<div class="cs-h" style="${cols}"><span>Tour</span>${idx.map((i) => `<span class="cs-hc"><button data-a="exHist" data-e="${i}">${esc(short(i))}</button>${kgPill(i)}</span>`).join('')}<span></span></div>`;
+    const pill = e.bw ? (anyKg ? '<span class="cs-pill ghost"></span>' : '') : `<label class="cs-pill"><input type="text" inputmode="decimal" value="${esc(v)}" style="width:${String(v).length * 0.9 + 0.2}ch" data-in="circKg" data-e="${i}" aria-label="Charge ${esc(exById(e.exId).name)}"><small>kg</small></label>`;
+    html += `<div class="cc"><div class="cc-h"><button class="cc-n" data-a="exHist" data-e="${i}">${esc(short(exById(e.exId).name))}</button>${pill}<span class="cc-u">${h ? 's' : 'reps'}${side}</span></div>`;
+    for (let k = 0; k < tours; k++) {
+      const st = e.sets[k];
+      if (!st) { html += '<span class="cv"></span>'; continue; }
+      let c;
+      if (fixed(e)) {
+        if (h && !st.done && k === cur) c = `<button class="cs-hold" data-a="holdStart" data-e="${i}" aria-label="Lancer le chrono">${ICON.stopwatch}<b>${h.hold}</b></button>`;
+        else c = h ? `<b class="sw">${ICON.stopwatch}${h.hold}</b>` : `<b>${esc(e.repsT)}</b>`;
+      } else {
+        const prev = (lastSetsFor(e.exId) || [])[k];
+        const ph = prev ? prev.reps : k > 0 && e.sets[k - 1].reps !== '' ? e.sets[k - 1].reps : (e.repsT || '');
+        c = st.done ? `<b>${esc(st.reps)}</b>` : `<input class="cc-in" type="text" inputmode="numeric" id="ls-${i}-${k}-reps" value="${esc(st.reps)}" placeholder="${esc(ph)}" data-in="liveSet" data-e="${i}" data-s="${k}" data-f="reps" aria-label="${esc(exById(e.exId).name)}, tour ${k + 1}">`;
+      }
+      html += `<span class="${cls(k, st)}">${c}</span>`;
+    }
+    html += '</div>';
+  });
+  html += `<div class="cc tk"><div class="cc-h"><span class="cc-u">tour</span></div>`;
   for (let k = 0; k < tours; k++) {
     const d = tourDone(k);
-    html += `<div class="cs-s${d ? ' done' : k === cur ? ' cur' : ''}" style="${cols}"><span class="k">${k + 1}</span>${idx.map((i) => {
-      const e = X[i], st = e.sets[k], h = holdOf(e);
-      if (!st) return '<span></span>';
-      const side = e.perSide || (h && h.sides > 1) ? '/côté' : '';
-      if (fixed(e)) {
-        if (h) return k === cur ? `<button class="cs-hold" data-a="holdStart" data-e="${i}" aria-label="Lancer le chrono">${ICON.stopwatch}<b>${h.hold}</b><small>s${side}</small></button>` : `<span><b>${h.hold}</b><small>s${side}</small></span>`;
-        return `<span><b>${esc(e.repsT)}</b><small>reps${side}</small></span>`;
-      }
-      const prev = (lastSetsFor(e.exId) || [])[k];
-      const ph = prev ? prev.reps : k > 0 && e.sets[k - 1].reps !== '' ? e.sets[k - 1].reps : (e.repsT || '');
-      return `<label class="cs-in"><input type="text" inputmode="numeric" id="ls-${i}-${k}-reps" value="${esc(st.reps)}" placeholder="${esc(ph)}" data-in="liveSet" data-e="${i}" data-s="${k}" data-f="reps" aria-label="${esc(exById(e.exId).name)}, tour ${k + 1}"${st.done ? ' readonly' : ''}><small>reps</small></label>`;
-    }).join('')}<button class="tick ${d ? 'on' : ''}" data-a="${d ? 'tourUndo' : 'tourDone'}" data-e="${idx[0]}" data-k="${k}" aria-label="${d ? 'Annuler' : 'Valider'} le tour ${k + 1}">${ICON.check}</button></div>`;
+    html += `<span class="cv"><button class="ct${d ? ' done' : k === cur ? ' cur' : ''}" data-a="${d ? 'tourUndo' : 'tourDone'}" data-e="${idx[0]}" data-k="${k}" aria-label="${d ? 'Annuler' : 'Valider'} le tour ${k + 1}">${d ? ICON.check : k + 1}</button></span>`;
   }
+  html += '</div></div>';
   return `<div class="circuit simple">${html}<button class="link small" data-a="tourAdd" data-e="${idx[0]}">+ Ajouter un tour</button></div>`;
 }
 function liveExCard(e, i) {

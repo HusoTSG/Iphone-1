@@ -1391,3 +1391,28 @@ header.train-h:has(.head-live) .sub { display: none; }
   font: inherit; font-size: 13.5px !important; font-weight: 600; color: var(--label); text-align: right; outline: none; }
 .cs-pill small { font-size: 12.5px; font-weight: 600; color: var(--label); }
 .cs-pill:focus-within { box-shadow: inset 0 0 0 1.5px var(--abs); }
+/* ===== Circuit en colonnes (une colonne par exo) ===== */
+.cw { display: grid; gap: 8px; }
+.cc { display: flex; flex-direction: column; gap: 6px; min-width: 0; background: color-mix(in srgb, var(--label) 5%, transparent); border-radius: 16px; padding: 10px 4px 6px; }
+.cc.tk { background: none; padding-left: 0; padding-right: 0; }
+.cc-h { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; min-height: 30px; flex: 1 0 auto; padding-bottom: 2px; }
+.cc-n { border: 0; background: none; padding: 0; font: inherit; font-size: 14px; font-weight: 600; color: var(--label); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc-u { font-size: 11px; color: var(--label-2); white-space: nowrap; }
+.cs-pill.ghost { visibility: hidden; width: 30px; }
+.cv { height: 48px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 12px; }
+.cv b { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--label); display: inline-flex; align-items: center; gap: 3px; }
+.cv b.sw svg { width: 15px !important; height: 15px !important; }
+.cv.cur { background: color-mix(in srgb, var(--abs) 16%, transparent); }
+.cv.done b { color: var(--green); }
+.cc.tk .cv { background: none; }
+.circuit .cc-in { width: 44px !important; height: 34px !important; min-height: 0 !important; padding: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 10px !important; outline: none;
+  background: var(--fill-2) !important; text-align: center; font: inherit; font-size: 18px !important; font-weight: 600; color: var(--label); box-sizing: border-box; }
+.cc-in::placeholder { color: var(--label-2); }
+.cc-in:focus { box-shadow: inset 0 0 0 2px var(--abs) !important; }
+.cv .cs-hold { padding: 6px 9px; }
+.cv .cs-hold b { color: inherit; font-size: 18px; }
+.ct { width: 36px; height: 36px; border-radius: 50%; border: 0; padding: 0; background: var(--fill-2); color: var(--label-2); font: inherit; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.ct svg { width: 16px; height: 16px; }
+.ct.cur { background: transparent; box-shadow: inset 0 0 0 2px var(--abs); color: var(--abs); }
+.ct.done { background: var(--green); color: #fff; }
+.ct:active { transform: scale(.93); }
