@@ -1589,3 +1589,6 @@ body::before { z-index: 46; }
 .abs-h .abs-up { margin-left: auto; width: 32px; height: 32px; }
 .abs-group.abs-folded { background: none !important; border: 0 !important; box-shadow: none !important; outline: 0 !important; padding: 0 !important; }
 .abs-folded .ex-ic { color: var(--abs) !important; }
+.abs-folded > .exc.folded { background: color-mix(in srgb, var(--abs) 9%, var(--card)) !important; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--abs) 45%, transparent) !important; border-radius: 22px !important; }
+.abs-folded .ex-ic { background: color-mix(in srgb, var(--abs) 18%, transparent) !important; }
+.abs-folded .fn { color: var(--abs); }
