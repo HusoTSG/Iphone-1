@@ -1586,3 +1586,6 @@ body::before { z-index: 46; }
 .live-head .tpill.bump { animation: pill-bump .5s cubic-bezier(.34,1.56,.64,1); }
 @keyframes pill-bump { 35% { transform: scale(1.06); } }
 @media (prefers-reduced-motion: reduce) { .tick.unjust, .tick.unjust::before, .live-head .tpill.bump { animation: none !important; } }
+/* l'anneau brille un instant quand il avance */
+.live-head .tpill.bump .tp-ring .fg { animation: ring-glow 1.2s ease-out; }
+@keyframes ring-glow { 0%, 60% { filter: drop-shadow(0 0 4px var(--blue)); } 100% { filter: none; } }

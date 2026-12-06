@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v150';
+const APP_VERSION = 'husofit-v151';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 // Écran de mise à jour : le logo fait des demi-tours pendant le rechargement
 function showUpdating() {
@@ -1282,11 +1282,21 @@ function drawPillRing() {
   const fg = pill.querySelector('.tp-ring .fg');
   const f0 = ui.pillF != null && ui.pillF !== f ? ui.pillF : f, L0 = P * f0; ui.pillF = f;
   fg.style.strokeDashoffset = `${-(rw / 2 - r)}`; // départ en haut au centre
-  if (f0 !== f) { // nouvel exercice validé (ou dévalidé) : on part de l'ancienne longueur puis on anime
-    fg.style.transition = 'none'; fg.style.strokeDasharray = `${L0} ${P - L0 + 0.01}`; fg.style.opacity = f0 > 0.005 ? '1' : '0';
-    fg.getBoundingClientRect(); fg.style.transition = '';
+  fg.style.transition = 'none';
+  if (f0 !== f && !reduceMotion()) { // exercice validé (ou dévalidé) : le contour avance image par image (marche aussi sur iPhone)
     if (f > f0) { pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump'); }
+    cancelAnimationFrame(ui.pillRaf); const t0 = performance.now(), D = 1100;
+    fg.style.strokeDasharray = `${L0} ${P - L0 + 0.01}`; fg.style.opacity = L0 > 0.5 ? '1' : '0';
+    const step = (t) => {
+      const el = $('.live .tpill .tp-ring .fg'); if (!el) { ui.pillRaf = 0; return; }
+      const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3), l = L0 + (L - L0) * e;
+      el.style.transition = 'none'; el.style.strokeDashoffset = `${-(rw / 2 - r)}`; el.style.strokeDasharray = `${l} ${P - l + 0.01}`; el.style.opacity = l > 0.5 ? '1' : '0';
+      if (k < 1) ui.pillRaf = requestAnimationFrame(step); else ui.pillRaf = 0;
+    };
+    ui.pillRaf = requestAnimationFrame(step);
+    return;
   }
+  if (ui.pillRaf) return; // animation en cours : on la laisse finir
   fg.style.strokeDasharray = `${L} ${P - L + 0.01}`;
   fg.style.opacity = f > 0.005 ? '1' : '0';
   pill.classList.toggle('full', f >= 1);
