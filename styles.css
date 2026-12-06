@@ -1521,3 +1521,7 @@ body::before { z-index: 46; }
 .lv-top { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .lv-clk { font-size: 24px; font-weight: 700 !important; letter-spacing: -.02em; line-height: 1; font-weight: 600; color: var(--label); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .day-row.live.resting .lv-clk { color: var(--blue); }
+.lv-dots { display: flex; gap: 5px; }
+.lv-dots i { width: 8px; height: 8px; border-radius: 50%; background: color-mix(in srgb, var(--label) 22%, transparent); }
+.lv-dots i.on { background: var(--label); }
+.lv-dots i.cur { background: var(--green); }
