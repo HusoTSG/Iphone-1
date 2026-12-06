@@ -1511,3 +1511,14 @@ body::before { z-index: 46; }
 #upd span { color: var(--label-2); font-weight: 500; }
 @keyframes updIn { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .logo-lock i, .logo-spin { animation: none !important; } }
+/* Séance en cours dans sa carte de l'accueil (en plus de la pilule en haut) */
+.day-row.live { position: relative; overflow: hidden; box-shadow: inset 0 0 0 1.5px var(--green) !important; }
+.day-row.live.resting { box-shadow: inset 0 0 0 1.5px var(--blue) !important; }
+.day-row.live .main { width: 100%; }
+.day-row.live .t { width: 100%; gap: 4px !important; }
+.lv-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.lv-clk { font-size: 14px; font-weight: 600; color: var(--green); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.day-row.live.resting .lv-clk { color: var(--blue); }
+.lv-sub { font-size: 13.5px; font-weight: 500; color: var(--label-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+.lv-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--green); transition: width .4s ease; }
+.day-row.live.resting .lv-bar { background: var(--blue); }

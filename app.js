@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v137';
+const APP_VERSION = 'husofit-v138';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 // Écran de mise à jour : le logo fait des demi-tours pendant le rechargement
 function showUpdating() {
@@ -587,6 +587,10 @@ views.train = () => {
   const days = prog ? prog.days.map((d) => {
     const isNext = nx && !S.live && nx.day.id === d.id, isDone = doneSet.has(d.id);
     const v = isNext ? `<span class="next-pill">Prochain</span>` : isDone ? `<span class="done-dot" aria-label="Fait"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>` : '';
+    if (S.live && S.live.programId === prog.id && S.live.dayId === d.id) {
+      // séance en cours : affichée dans sa carte (en plus de la pilule en haut), un appui la rouvre
+      return cell({ a: 'liveOpen', cls: 'day-row live', data: `data-d="${d.id}"`, t: `<span class="lv-top">${dayLabel(d)}<span class="lv-clk"></span></span><span class="lv-sub"></span><i class="lv-bar"></i>` });
+    }
     return cell({ a: 'dayOpen', cls: `day-row${isNext ? ' next' : isDone ? ' done' : ''}`, data: `data-d="${d.id}"`, t: dayLabel(d), v });
   }).join('') : '';
   return `<header class="large train-h"><h1>Entraînement</h1><div class="row" style="gap:10px">${headLive()}<button class="icon-btn" data-a="settings" aria-label="Réglages">${ICON.gear}</button></div></header>
@@ -698,6 +702,7 @@ let lastTab = null;
 function render() {
   const m = $('#main');
   m.innerHTML = views[ui.tab]();
+  renderLiveCard();
   const order = ['train', 'history', 'track'];
   const prevTab = lastTab, changed = lastTab && lastTab !== ui.tab; lastTab = ui.tab;
   m.className = 'v-' + ui.tab;
@@ -1095,7 +1100,21 @@ function headLive() {
   const pop = !ui.chipIn; ui.chipIn = true;
   return '<button class="head-live' + (pop && !reduceMotion() ? ' pop' : '') + '" data-a="liveOpen" aria-label="Rouvrir la séance"><svg viewBox="0 0 20 20"><circle class="bg" cx="10" cy="10" r="7.5" pathLength="100"/><circle class="fg" cx="10" cy="10" r="7.5" pathLength="100"/></svg><b></b><i class="hl-sep"></i><small></small><svg class="hl-ring" aria-hidden="true"><rect pathLength="100"/></svg></button>';
 }
+// Carte de la séance en cours sur l'accueil : chrono (ou repos), exercice et série en cours, barre de progression
+function renderLiveCard() {
+  const L = S.live, c = $('.day-row.live'); if (!c || !L) return;
+  const resting = !!L.restEnd, paused = L.restPause != null;
+  const clk = c.querySelector('.lv-clk');
+  if (resting) { const left = Math.max(0, (paused ? L.restPause : L.restEnd - Date.now()) / 1000); clk.textContent = `Repos · ${fmtClock(Math.ceil(left))}`; }
+  else clk.textContent = `En cours · ${fmtClock((Date.now() - L.startedAt) / 1000)}`;
+  c.classList.toggle('resting', resting);
+  const e = L.exercises.find((x) => x.sets.some((st) => !st.done));
+  c.querySelector('.lv-sub').textContent = e ? `${exById(e.exId).name} · série ${e.sets.findIndex((st) => !st.done) + 1} sur ${e.sets.length}` : (L.exercises.length ? 'Toutes les séries sont faites' : 'Ajoute un exercice');
+  const all = L.exercises.reduce((a, x) => a + x.sets.length, 0), dn = L.exercises.reduce((a, x) => a + x.sets.filter((st) => st.done).length, 0);
+  c.querySelector('.lv-bar').style.width = `${all ? (100 * dn) / all : 0}%`;
+}
 function renderHeadLive() {
+  renderLiveCard();
   const L = S.live;
   $$('.head-live').forEach((w) => {
     if (!L || ui.liveOpen) { w.remove(); return; }
