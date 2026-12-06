@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v157';
+const APP_VERSION = 'husofit-v158';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 // Écran de mise à jour : le logo fait des demi-tours pendant le rechargement
 function showUpdating() {
@@ -595,8 +595,17 @@ views.train = () => {
     }
     return cell({ a: 'dayOpen', cls: `day-row${isNext ? ' next' : isDone ? ' done' : ''}${isDone && ui.jdPre === d.id ? ' jd-pre' : ''}`, data: `data-d="${d.id}"`, t: dayLabel(d), v });
   }).join('') : '';
-  return `<header class="large train-h"><h1>Entraînement</h1><div class="row" style="gap:10px">${headLive()}<button class="icon-btn" data-a="settings" aria-label="Réglages">${ICON.gear}</button></div></header>
-    ${prog ? `<div class="section prog-sec"><div class="week-prog" role="img" aria-label="${doneSet.size} séances sur ${prog.days.length} cette semaine"><div class="wp-top"><span>Cette semaine</span><b>${doneSet.size} sur ${prog.days.length}</b></div><div class="wp-bar">${prog.days.map((d) => `<i class="${doneSet.has(d.id) ? 'on' : nx && !S.live && nx.day.id === d.id ? 'nx' : ''}"></i>`).join('')}</div></div><div class="day-pills fill">${days}</div></div>` : '<div class="card"><h2>Aucun programme</h2><p class="muted small" style="margin:0">Touche ••• en haut pour créer un programme ou lancer une séance libre.</p></div>'}`;
+  // semaine : petite pastille à anneau à côté du titre (l'anneau avance en douceur quand une séance s'ajoute)
+  let wk = '';
+  if (prog && prog.days.length && !S.live) { // pendant une séance, la place est prise par le chrono
+    const n = doneSet.size, t = prog.days.length, f = Math.min(1, n / t);
+    // derrière le résumé de fin de séance : on garde l'ancien anneau, il avancera à la fermeture du résumé
+    const hold = ui.jdPre && ui.wkF != null, shown = hold ? ui.wkF : f, f0 = !hold && ui.wkF != null && ui.wkF !== f && !reduceMotion() ? ui.wkF : shown;
+    if (!hold) ui.wkF = f;
+    wk = `<span class="wk-chip${shown <= 0 ? ' zero' : ''}${f >= 1 && !hold ? ' full' : ''}${f0 !== shown ? ' grow' : ''}" role="img" aria-label="${n} séances sur ${t} cette semaine" data-f="${f}" data-n="${n}/${t}" style="--f0:${(f0 * 100).toFixed(1)};--f:${(shown * 100).toFixed(1)}"><svg viewBox="0 0 20 20" aria-hidden="true"><circle class="bg" cx="10" cy="10" r="8" pathLength="100"/><circle class="fg" cx="10" cy="10" r="8" pathLength="100"/></svg><b>${hold ? Math.round(ui.wkF * t) + '/' + t : n + '/' + t}</b></span>`;
+  }
+  return `<header class="large train-h"><h1>Entraînement</h1><div class="row" style="gap:10px">${wk}${headLive()}<button class="icon-btn" data-a="settings" aria-label="Réglages">${ICON.gear}</button></div></header>
+    ${prog ? `<div class="section prog-sec"><div class="day-pills fill">${days}</div></div>` : '<div class="card"><h2>Aucun programme</h2><p class="muted small" style="margin:0">Touche ••• en haut pour créer un programme ou lancer une séance libre.</p></div>'}`;
 };
 
 // ---------- Vue Historique ----------
@@ -1405,7 +1414,13 @@ function finishWorkout() {
   if (!exercises.length) { toast('Aucune série validée, rien d’enregistré'); return; }
   openSheet({
     // en fermant le résumé, la carte du jour se remplit de vert sous tes yeux puis la coche se dessine
-    onClose() { ui.jdPre = null; const c = L.dayId && $(`.day-row.done[data-d="${L.dayId}"]`); if (!c || !c.classList.contains('jd-pre')) return; c.classList.add('just-done'); c.classList.remove('jd-pre'); setTimeout(() => c.classList.remove('just-done'), 1700); },
+    onClose() {
+      ui.jdPre = null; const w = $('.wk-chip');
+      if (w && ui.wkF != null && +w.dataset.f !== ui.wkF) { // l'anneau de la semaine avance en même temps que la carte se remplit
+        w.style.setProperty('--f0', (ui.wkF * 100).toFixed(1)); w.style.setProperty('--f', (w.dataset.f * 100).toFixed(1)); ui.wkF = +w.dataset.f;
+        w.classList.remove('grow'); void w.offsetWidth; w.classList.add('grow'); setTimeout(() => { w.querySelector('b').textContent = w.dataset.n; if (ui.wkF >= 1) w.classList.add('full'); }, 700);
+      }
+      const c = L.dayId && $(`.day-row.done[data-d="${L.dayId}"]`); if (!c || !c.classList.contains('jd-pre')) return; c.classList.add('just-done'); c.classList.remove('jd-pre'); setTimeout(() => c.classList.remove('just-done'), 1700); },
     render: () => `${sheetHead('')}<div style="text-align:center" class="stack"><div class="logo-lock" aria-hidden="true"><i class="p1"></i><i class="p2"></i></div><h2>Séance terminée</h2><p class="muted small" style="margin:0">${esc(sName(s.name))}</p></div>
       <div class="card"><div class="grid2"><div class="metric"><span class="k">Durée</span><span class="v">${fmtDur(s.duration)}</span></div><div class="metric"><span class="k">Volume</span><span class="v">${nf(sessionVolume(s))}<small>kg</small></span></div></div>
       ${weekDone ? `<div class="row"><span class="pill pr" style="background:var(--green);color:#fff">Semaine terminée</span><span class="small">${progL.days.length} séances sur ${progL.days.length}, bravo !</span></div>` : ''}

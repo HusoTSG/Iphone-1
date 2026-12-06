@@ -1604,3 +1604,15 @@ body::before { z-index: 46; }
 .day-row.done.just-done .done-dot path { stroke-dasharray: 24; animation: jd-ck .45s ease 1.2s both; }
 @keyframes jd-ck { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
 .day-row.done.jd-pre, .day-row.done.jd-pre .dn { color: var(--label) !important; }
+/* semaine : pastille à anneau à côté du titre */
+.wk-chip { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px 0 8px; border-radius: 18px; background: var(--card); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--label); flex: none; }
+.wk-chip svg { width: 22px; height: 22px; transform: rotate(-90deg); }
+.wk-chip circle { fill: none; stroke-width: 2.8; }
+.wk-chip .bg { stroke: color-mix(in srgb, var(--label) 18%, transparent); }
+.wk-chip .fg { stroke: var(--green); stroke-linecap: round; }
+.wk-chip .fg { stroke-dasharray: var(--f) 200; }
+.wk-chip.grow .fg { animation: wk-grow 1.2s cubic-bezier(.65,0,.35,1) .2s both; }
+@keyframes wk-grow { from { stroke-dasharray: var(--f0) 200; } to { stroke-dasharray: var(--f) 200; } }
+.wk-chip.full { background: color-mix(in srgb, var(--green) 18%, var(--card)); }
+@media (prefers-reduced-motion: reduce) { .wk-chip .fg { animation: none !important; } }
+.wk-chip.zero:not(.grow) .fg { opacity: 0; }
