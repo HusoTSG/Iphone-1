@@ -30,14 +30,14 @@
 /* Animation de lancement : le logo recule puis traverse l écran, qui s efface sur l appli */
 #intro { position: fixed; inset: 0; z-index: 1000; pointer-events: none; overflow: hidden; }
 #intro::before { content: ""; position: absolute; inset: 0; background: #1e1e1e; animation: intro-bg .35s ease .95s forwards; }
-#intro svg { position: absolute; left: 50%; top: 50%; display: block; width: 40.4vmin; aspect-ratio: 2276 / 2232; transform: translate(-50%,-50%);
-  animation: intro-c 1.5s cubic-bezier(.6,0,.2,1) forwards; }
-/* la taille (width) grandit vraiment : le logo vectoriel est redessiné net à chaque image, sans flou */
+/* Logo vectoriel dessiné en grand (4x) puis réduit : l'animation reste fluide (carte graphique) et nette quand il grossit */
+#intro svg { position: absolute; left: 50%; top: 50%; display: block; width: 161.6vmin; height: auto; aspect-ratio: 2276 / 2232; will-change: transform, opacity;
+  transform: translate(-50%,-50%) scale(0.25); animation: intro-c 1.5s cubic-bezier(.6,0,.2,1) forwards; }
 @keyframes intro-c {
-  0% { width: 40.4vmin; transform: translate(-50%,-50%); }
-  28% { width: 34.74vmin; transform: translate(-50%,-50%) rotate(-8deg); }
-  70% { width: 565.6vmin; transform: translate(-50%,-50%) rotate(10deg); opacity: 1; }
-  85%, 100% { width: 727.2vmin; transform: translate(-50%,-50%) rotate(12deg); opacity: 0; }
+  0% { transform: translate(-50%,-50%) scale(0.25); }
+  28% { transform: translate(-50%,-50%) scale(0.2150) rotate(-8deg); }
+  70% { transform: translate(-50%,-50%) scale(3.5) rotate(10deg); opacity: 1; }
+  85%, 100% { transform: translate(-50%,-50%) scale(4.5) rotate(12deg); opacity: 0; }
 }
 @keyframes intro-bg { to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { #intro { animation: intro-bg .3s ease .35s forwards !important; } #intro svg, #intro::before { animation: none !important; } }
