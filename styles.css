@@ -1540,3 +1540,17 @@ body::before { z-index: 46; }
 @keyframes lvc-grow { from { transform: scaleX(0); } }
 @keyframes lvc-txt { from { opacity: 0; transform: translateY(4px); } }
 @media (prefers-reduced-motion: reduce) { .day-row.lvc.lv-enter, .day-row.lvc.lv-enter * { animation: none !important; } }
+/* points : vert = exercice validé, blanc = en cours avec un halo */
+.lv-dots i { position: relative; }
+.lv-dots i.on { background: var(--green); }
+.lv-dots i.cur { background: var(--label); }
+.lv-dots i.cur::after { content: ""; position: absolute; inset: 0; border-radius: 50%; animation: lv-halo 1.6s ease-out infinite; }
+@keyframes lv-halo { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--label) 70%, transparent); } to { box-shadow: 0 0 0 7px transparent; } }
+.lv-dots i.pop { animation: lv-dotpop .45s cubic-bezier(.3,1.6,.5,1); }
+@keyframes lv-dotpop { from { transform: scale(.3); } }
+@media (prefers-reduced-motion: reduce) { .lv-dots i::after, .lv-dots i.pop { animation: none !important; } }
+/* séance terminée : carte verte pleine, texte blanc, coche blanche */
+.day-row.done { background: var(--green) !important; box-shadow: none !important; }
+.day-row.done, .day-row.done .dn { color: #fff !important; }
+.day-row.done .done-dot { background: #fff !important; color: var(--green) !important; }
+.day-row.done .abs-badge { --abs: #fff; }

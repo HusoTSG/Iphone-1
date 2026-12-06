@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v147';
+const APP_VERSION = 'husofit-v148';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 // Écran de mise à jour : le logo fait des demi-tours pendant le rechargement
 function showUpdating() {
@@ -1110,8 +1110,10 @@ function renderLiveCard() {
   if (resting) { const left = Math.max(0, (paused ? L.restPause : L.restEnd - Date.now()) / 1000); clk.textContent = fmtClock(Math.ceil(left)); restF = clamp(left / (L.restTotal || 1), 0, 1); }
   else { // un point par exercice : blanc = fait, vert = en cours
     const i = L.exercises.findIndex((x) => x.sets.some((st) => !st.done)), cur = i < 0 ? L.exercises.length : i;
-    const h = `<span class="lv-dots" aria-label="exercice ${Math.min(cur + 1, L.exercises.length)} sur ${L.exercises.length}">${L.exercises.map((_, j) => `<i${j < cur ? ' class="on"' : j === cur ? ' class="cur"' : ''}></i>`).join('')}</span>`;
-    if (clk.innerHTML !== h) clk.innerHTML = h;
+    // un point qui vient de passer au vert arrive avec un petit rebond
+    const prev = +(clk.dataset.cur ?? cur), popI = cur > prev ? cur - 1 : -1; clk.dataset.cur = cur;
+    const h = `<span class="lv-dots" aria-label="exercice ${Math.min(cur + 1, L.exercises.length)} sur ${L.exercises.length}">${L.exercises.map((_, j) => `<i${j < cur ? ` class="on${j === popI ? ' pop' : ''}"` : j === cur ? ' class="cur"' : ''}></i>`).join('')}</span>`;
+    if (popI >= 0 || clk.innerHTML.replace(' pop', '') !== h) clk.innerHTML = h;
   }
   c.classList.toggle('resting', resting);
   const all = L.exercises.reduce((a, x) => a + x.sets.length, 0), dn = L.exercises.reduce((a, x) => a + x.sets.filter((st) => st.done).length, 0);
