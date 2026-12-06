@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v139';
+const APP_VERSION = 'husofit-v140';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 // Écran de mise à jour : le logo fait des demi-tours pendant le rechargement
 function showUpdating() {
@@ -1105,8 +1105,12 @@ function renderLiveCard() {
   const L = S.live, c = $('.day-row.live'); if (!c || !L) return;
   const resting = !!L.restEnd, paused = L.restPause != null;
   const clk = c.querySelector('.lv-clk');
-  if (resting) { const left = Math.max(0, (paused ? L.restPause : L.restEnd - Date.now()) / 1000); clk.textContent = `Repos ${fmtClock(Math.ceil(left))}`; }
-  else clk.textContent = fmtClock((Date.now() - L.startedAt) / 1000);
+  if (resting) { const left = Math.max(0, (paused ? L.restPause : L.restEnd - Date.now()) / 1000); clk.textContent = fmtClock(Math.ceil(left)); }
+  else { // série en cours de l'exercice en cours, ex. 3/4
+    const e = L.exercises.find((x) => x.sets.some((st) => !st.done)) || L.exercises[L.exercises.length - 1];
+    const k = e ? e.sets.findIndex((st) => !st.done) : -1;
+    clk.textContent = e ? `${k < 0 ? e.sets.length : k + 1}/${e.sets.length}` : '';
+  }
   c.classList.toggle('resting', resting);
   const all = L.exercises.reduce((a, x) => a + x.sets.length, 0), dn = L.exercises.reduce((a, x) => a + x.sets.filter((st) => st.done).length, 0);
   c.querySelector('.lv-fill').style.width = `${all ? (100 * dn) / all : 0}%`;

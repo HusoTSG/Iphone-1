@@ -1519,5 +1519,5 @@ body::before { z-index: 46; }
 .lv-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: color-mix(in srgb, var(--green) 20%, transparent); transition: width .5s ease, background-color .3s ease; pointer-events: none; }
 .day-row.live.resting .lv-fill { background: color-mix(in srgb, var(--blue) 20%, transparent); }
 .lv-top { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.lv-clk { font-size: 16px; font-weight: 600; color: var(--label); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lv-clk { font-size: 24px; font-weight: 700 !important; letter-spacing: -.02em; line-height: 1; font-weight: 600; color: var(--label); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .day-row.live.resting .lv-clk { color: var(--blue); }
