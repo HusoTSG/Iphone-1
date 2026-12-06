@@ -1618,3 +1618,8 @@ body::before { z-index: 46; }
 .wk-chip.zero:not(.grow) .fg { opacity: 0; }
 .wk-chip b { display: inline-flex; align-items: center; gap: 7px; }
 .wk-chip .wk-sep { width: 1.5px; height: 15px; border-radius: 1px; background: color-mix(in srgb, var(--label) 28%, transparent); }
+/* pastille semaine : même hauteur, même fond et même relief que le bouton réglages */
+.train-h .wk-chip { height: 44px; padding: 0 15px 0 12px; border-radius: 22px; gap: 8px; font-size: 17px; font-weight: 600; background: var(--glass-bg); border: 0; box-shadow: none; }
+.train-h .wk-chip svg { width: 20px; height: 20px; }
+.train-h .wk-chip .wk-sep { height: 17px; }
+.train-h .wk-chip.full { background: color-mix(in srgb, var(--green) 20%, var(--glass-bg)); }
