@@ -1582,10 +1582,10 @@ body::before { z-index: 46; }
 .tick.unjust { animation: tick-nudge .35s cubic-bezier(.34,1.56,.64,1); }
 @keyframes tick-nudge { 40% { transform: scale(.88); } }
 /* anneau de la pilule : avance en douceur et la pilule fait un petit rebond */
-.tp-ring .fg { transition: stroke-dasharray .8s cubic-bezier(.32,.72,0,1), opacity .3s ease, stroke .3s !important; }
-.live-head .tpill.bump { animation: pill-bump .5s cubic-bezier(.34,1.56,.64,1); }
-@keyframes pill-bump { 35% { transform: scale(1.06); } }
+.tp-ring .fg { transition: stroke .3s !important; }
+.live-head .tpill.bump { animation: pill-bump 1s ease-in-out; }
+@keyframes pill-bump { 50% { transform: scale(1.04); } }
 @media (prefers-reduced-motion: reduce) { .tick.unjust, .tick.unjust::before, .live-head .tpill.bump { animation: none !important; } }
 /* l'anneau brille un instant quand il avance */
-.live-head .tpill.bump .tp-ring .fg { animation: ring-glow 1.2s ease-out; }
-@keyframes ring-glow { 0%, 60% { filter: drop-shadow(0 0 4px var(--blue)); } 100% { filter: none; } }
+.live-head .tpill.bump .tp-ring .fg { animation: ring-glow 1.8s ease-in-out; }
+@keyframes ring-glow { 0% { filter: none; } 30%, 75% { filter: drop-shadow(0 0 4px var(--blue)); } 100% { filter: none; } }

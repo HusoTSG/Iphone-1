@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v151';
+const APP_VERSION = 'husofit-v152';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 // Écran de mise à jour : le logo fait des demi-tours pendant le rechargement
 function showUpdating() {
@@ -1285,12 +1285,12 @@ function drawPillRing() {
   fg.style.transition = 'none';
   if (f0 !== f && !reduceMotion()) { // exercice validé (ou dévalidé) : le contour avance image par image (marche aussi sur iPhone)
     if (f > f0) { pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump'); }
-    cancelAnimationFrame(ui.pillRaf); const t0 = performance.now(), D = 1100;
-    fg.style.strokeDasharray = `${L0} ${P - L0 + 0.01}`; fg.style.opacity = L0 > 0.5 ? '1' : '0';
+    cancelAnimationFrame(ui.pillRaf); const t0 = performance.now(), D = 1600;
+    fg.style.strokeDasharray = `${L0} ${P - L0 + 0.01}`; fg.style.opacity = L0 > 0.5 || L > 0.5 ? '1' : '0';
     const step = (t) => {
       const el = $('.live .tpill .tp-ring .fg'); if (!el) { ui.pillRaf = 0; return; }
-      const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3), l = L0 + (L - L0) * e;
-      el.style.transition = 'none'; el.style.strokeDashoffset = `${-(rw / 2 - r)}`; el.style.strokeDasharray = `${l} ${P - l + 0.01}`; el.style.opacity = l > 0.5 ? '1' : '0';
+      const k = Math.min(1, (t - t0) / D), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, l = L0 + (L - L0) * e;
+      el.style.transition = 'none'; el.style.strokeDashoffset = `${-(rw / 2 - r)}`; el.style.strokeDasharray = `${l} ${P - l + 0.01}`; el.style.opacity = l > 0.5 || L > 0.5 ? '1' : '0';
       if (k < 1) ui.pillRaf = requestAnimationFrame(step); else ui.pillRaf = 0;
     };
     ui.pillRaf = requestAnimationFrame(step);
