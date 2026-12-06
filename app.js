@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v156';
+const APP_VERSION = 'husofit-v157';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 // Écran de mise à jour : le logo fait des demi-tours pendant le rechargement
 function showUpdating() {
@@ -593,7 +593,7 @@ views.train = () => {
       // séance en cours : affichée dans sa carte (en plus de la pilule en haut), un appui la rouvre
       return cell({ a: 'liveOpen', cls: 'day-row lvc', data: `data-d="${d.id}"`, t: `<i class="lv-fill"></i><span class="lv-top">${dayLabel(d)}<span class="lv-clk"></span></span>` });
     }
-    return cell({ a: 'dayOpen', cls: `day-row${isNext ? ' next' : isDone ? ' done' : ''}`, data: `data-d="${d.id}"`, t: dayLabel(d), v });
+    return cell({ a: 'dayOpen', cls: `day-row${isNext ? ' next' : isDone ? ' done' : ''}${isDone && ui.jdPre === d.id ? ' jd-pre' : ''}`, data: `data-d="${d.id}"`, t: dayLabel(d), v });
   }).join('') : '';
   return `<header class="large train-h"><h1>Entraînement</h1><div class="row" style="gap:10px">${headLive()}<button class="icon-btn" data-a="settings" aria-label="Réglages">${ICON.gear}</button></div></header>
     ${prog ? `<div class="section prog-sec"><div class="week-prog" role="img" aria-label="${doneSet.size} séances sur ${prog.days.length} cette semaine"><div class="wp-top"><span>Cette semaine</span><b>${doneSet.size} sur ${prog.days.length}</b></div><div class="wp-bar">${prog.days.map((d) => `<i class="${doneSet.has(d.id) ? 'on' : nx && !S.live && nx.day.id === d.id ? 'nx' : ''}"></i>`).join('')}</div></div><div class="day-pills fill">${days}</div></div>` : '<div class="card"><h2>Aucun programme</h2><p class="muted small" style="margin:0">Touche ••• en haut pour créer un programme ou lancer une séance libre.</p></div>'}`;
@@ -1400,9 +1400,12 @@ function finishWorkout() {
   const weekDone = !!(exercises.length && progL && progL.days.length && wasDone < progL.days.length && doneThisWeek(progL, false).size >= progL.days.length);
   S.live = null;
   try { if (wl) wl.release(); } catch (e) { /* rien */ }
+  if (exercises.length && L.dayId && !reduceMotion()) ui.jdPre = L.dayId; // carte encore grise derrière le résumé
   save(true); closeAllSheets(); render();
   if (!exercises.length) { toast('Aucune série validée, rien d’enregistré'); return; }
   openSheet({
+    // en fermant le résumé, la carte du jour se remplit de vert sous tes yeux puis la coche se dessine
+    onClose() { ui.jdPre = null; const c = L.dayId && $(`.day-row.done[data-d="${L.dayId}"]`); if (!c || !c.classList.contains('jd-pre')) return; c.classList.add('just-done'); c.classList.remove('jd-pre'); setTimeout(() => c.classList.remove('just-done'), 1700); },
     render: () => `${sheetHead('')}<div style="text-align:center" class="stack"><div class="logo-lock" aria-hidden="true"><i class="p1"></i><i class="p2"></i></div><h2>Séance terminée</h2><p class="muted small" style="margin:0">${esc(sName(s.name))}</p></div>
       <div class="card"><div class="grid2"><div class="metric"><span class="k">Durée</span><span class="v">${fmtDur(s.duration)}</span></div><div class="metric"><span class="k">Volume</span><span class="v">${nf(sessionVolume(s))}<small>kg</small></span></div></div>
       ${weekDone ? `<div class="row"><span class="pill pr" style="background:var(--green);color:#fff">Semaine terminée</span><span class="small">${progL.days.length} séances sur ${progL.days.length}, bravo !</span></div>` : ''}
