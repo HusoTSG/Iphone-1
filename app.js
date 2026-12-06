@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v145';
+const APP_VERSION = 'husofit-v146';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 // Écran de mise à jour : le logo fait des demi-tours pendant le rechargement
 function showUpdating() {
@@ -589,7 +589,7 @@ views.train = () => {
     const v = isNext ? `<span class="next-pill">Prochain</span>` : isDone ? `<span class="done-dot" aria-label="Fait"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>` : '';
     if (S.live && S.live.programId === prog.id && S.live.dayId === d.id) {
       // séance en cours : affichée dans sa carte (en plus de la pilule en haut), un appui la rouvre
-      return cell({ a: 'liveOpen', cls: 'day-row live', data: `data-d="${d.id}"`, t: `<i class="lv-fill"></i><span class="lv-top">${dayLabel(d)}<span class="lv-clk"></span></span>` });
+      return cell({ a: 'liveOpen', cls: 'day-row lvc', data: `data-d="${d.id}"`, t: `<i class="lv-fill"></i><span class="lv-top">${dayLabel(d)}<span class="lv-clk"></span></span>` });
     }
     return cell({ a: 'dayOpen', cls: `day-row${isNext ? ' next' : isDone ? ' done' : ''}`, data: `data-d="${d.id}"`, t: dayLabel(d), v });
   }).join('') : '';
@@ -1102,7 +1102,7 @@ function headLive() {
 }
 // Carte de la séance en cours sur l'accueil : le fond se remplit de vert au fil des séries validées, chrono à droite
 function renderLiveCard() {
-  const L = S.live, c = $('.day-row.live'); if (!c || !L) return;
+  const L = S.live, c = $('.day-row.lvc'); if (!c || !L) return;
   const resting = !!L.restEnd, paused = L.restPause != null;
   const clk = c.querySelector('.lv-clk');
   let restF = null;
