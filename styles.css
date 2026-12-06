@@ -1660,3 +1660,26 @@ body::before { z-index: 46; }
 .live-head .cap .done.pop { animation: cap-pop .5s cubic-bezier(.3,1.6,.5,1) both; }
 @keyframes cap-pop { 0% { transform: scale(.6); } 55% { transform: scale(1.12); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .live-head .cap .done.pop { animation: none !important; } }
+/* accueil : la carte touchée s'agrandit sur place et montre ses exercices, les autres se décalent */
+.day-pills.fill .day-acc { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; border-radius: 20px; transition: background-color .35s ease; }
+.day-pills.fill .day-acc > .day-row { min-height: 76px; }
+.day-acc.open { background: var(--card); }
+.day-acc.open > .day-row { flex: 0 0 auto !important; }
+.day-acc.open > .day-row:not(.done):not(.next) { background: transparent !important; }
+.day-exp { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .5s cubic-bezier(.32,.72,0,1); }
+.day-acc.open .day-exp { grid-template-rows: 1fr; }
+.day-exp-in { overflow: hidden; min-height: 0; opacity: 0; transform: translateY(-6px); transition: opacity .25s ease, transform .4s cubic-bezier(.32,.72,0,1); }
+.day-acc.open .day-exp-in { opacity: 1; transform: none; transition-delay: .12s; }
+.dx-list { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px 4px; }
+.dx-list .abs-group { margin: 4px 0; }
+.dx-row { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: none; color: var(--label); font: inherit; font-size: 16px; text-align: left; padding: 7px 6px; border-radius: 12px; }
+.dx-row:active { background: color-mix(in srgb, var(--label) 8%, transparent); }
+.dx-row .ex-ic { flex: none; }
+.dx-n { flex: 1; min-width: 0; }
+.dx-note { display: inline-flex; align-items: center; gap: 3px; color: var(--label-2); font-size: 13px; }
+.dx-note svg { width: 16px; height: 16px; }
+.dx-btns { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; padding: 8px 12px 14px; }
+.dx-btns .btn { margin: 0; }
+.day-acc .chev { transition: transform .4s cubic-bezier(.32,.72,0,1); }
+.day-acc.open .chev { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .day-exp, .day-exp-in { transition: none !important; } }

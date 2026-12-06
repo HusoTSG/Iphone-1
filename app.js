@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v162';
+const APP_VERSION = 'husofit-v163';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 // Écran de mise à jour : le logo fait des demi-tours pendant le rechargement
 function showUpdating() {
@@ -601,7 +601,10 @@ views.train = () => {
       // séance en cours : affichée dans sa carte (en plus de la pilule en haut), un appui la rouvre
       return cell({ a: 'liveOpen', cls: 'day-row lvc', data: `data-d="${d.id}"`, t: `<i class="lv-fill"></i><span class="lv-top">${dayLabel(d)}<span class="lv-clk"></span></span>` });
     }
-    return cell({ a: 'dayOpen', cls: `day-row${isNext ? ' next' : isDone ? ' done' : ''}${isDone && ui.jdPre === d.id ? ' jd-pre' : ''}`, data: `data-d="${d.id}"`, t: dayLabel(d), v });
+    const row = cell({ a: 'dayOpen', cls: `day-row${isNext ? ' next' : isDone ? ' done' : ''}${isDone && ui.jdPre === d.id ? ' jd-pre' : ''}`, data: `data-d="${d.id}" aria-expanded="${ui.dayOpenId === d.id}"`, t: dayLabel(d), v });
+    const exs = groupAbs(d.exercises || [], (e) => `<button class="dx-row" data-a="exNotes" data-x="${e.exId}">${exIcon(exById(e.exId))}<span class="dx-n">${esc(exById(e.exId).name)}</span>${notesFor(e.exId).length ? `<span class="dx-note">${ICON.note}<b>${notesFor(e.exId).length}</b></span>` : ''}</button>`) || '<div class="empty">Aucun exercice.</div>';
+    return `<div class="day-acc${ui.dayOpenId === d.id ? ' open' : ''}" data-acc="${d.id}">${row}<div class="day-exp"><div class="day-exp-in"><div class="dx-list">${exs}</div>
+      <div class="dx-btns"><button class="btn tinted" data-a="dayEditId" data-d="${d.id}">Modifier</button><button class="btn filled" data-a="startWorkout" data-p="${prog.id}" data-d="${d.id}">${ICON.play} Commencer</button></div></div></div></div>`;
   }).join('') : '';
   // semaine : petite pastille à anneau à côté du titre (l'anneau avance en douceur quand une séance s'ajoute)
   let wk = '';
@@ -843,6 +846,7 @@ function mkLiveEx(exId, tpl) {
   return { exId, target: tpl ? `${tpl.sets} × ${tpl.reps}` : '', repsT: tpl && /^\d+$/.test(String(tpl.reps).trim()) ? String(tpl.reps).trim() : '', kg: (tpl && tpl.kg) || 0, note: (tpl && tpl.note) || '', rest: (tpl && tpl.rest) || S.settings.rest, bw: !!(tpl && tpl.bw), fixed: !!(tpl && tpl.fixed), perSide: !!(tpl && tpl.perSide), hold: (tpl && tpl.hold) || 0, sides: (tpl && tpl.sides) || 1, sets: Array.from({ length: n }, () => ({ kg: '', reps: '', done: false })) };
 }
 function startWorkout(progId, dayId) {
+  ui.dayOpenId = null;
   if (S.live) { ui.liveOpen = true; render(); toast('Une séance est déjà en cours'); return; }
   const prog = S.programs.find((p) => p.id === progId);
   const dy = prog && prog.days.find((d) => d.id === dayId);
@@ -1754,14 +1758,9 @@ const A = {
   startWorkout(el) { unlockAudio(); startWorkout(el.dataset.p, el.dataset.d); },
   startFree() { unlockAudio(); startWorkout(null, null); },
   liveOpen(el) {
-    if (el && el.classList && el.classList.contains('lvc') && !reduceMotion() && !el.dataset.spread) { // les autres séances s'écartent, puis la séance s'ouvre
-      el.dataset.spread = '1'; spreadFrom(el); setTimeout(() => { delete el.dataset.spread; A.liveOpen(); }, 230); return;
-    }
     const bar = $('#rest'), r = bar && !bar.hidden && bar.classList.contains('mini') ? bar.getBoundingClientRect() : null;
-    const card = el && el.classList && el.classList.contains('lvc') ? el.getBoundingClientRect() : null;
     ui.liveOpen = true; render(); wakeLock();
-    if (card) { const lv = $('.live'); if (lv) { lv.classList.remove('enter'); void lv.offsetWidth; lv.classList.add('enter'); } }
-    else if (r) liveGrowFrom(r);
+    if (r) liveGrowFrom(r);
   },
   liveMin() { liveShrink($('.live')); },
   liveToggle(el) {
@@ -1865,13 +1864,13 @@ const A = {
   platesFrom(el) { platesSheet(num(el.dataset.kg)); },
 
   dayOpen(el) {
-    if (el.dataset.spread) return;
-    const back = spreadFrom(el), open = () => {
-      delete el.dataset.spread; daySheet(el.dataset.d);
-      const c = topSheet(); if (c && back) { const prev = c.onClose; c.onClose = () => { back(); if (prev) prev(); }; }
-    };
-    if (back) { el.dataset.spread = '1'; setTimeout(open, 200); } else open(); // on laisse le temps de voir les séances s'écarter
+    // la carte s'agrandit sur place (les autres séances se décalent) ; un second appui la referme
+    const id = el.dataset.d, acc = el.closest('.day-acc'); if (!acc) { daySheet(id); return; }
+    const open = ui.dayOpenId !== id; ui.dayOpenId = open ? id : null;
+    document.querySelectorAll('.day-acc').forEach((a) => { const on = open && a === acc; a.classList.toggle('open', on); const b = a.querySelector('.day-row'); if (b) b.setAttribute('aria-expanded', on); });
+    if (open && !reduceMotion()) setTimeout(() => { const r = acc.getBoundingClientRect(), bot = window.innerHeight - 100; if (r.bottom > bot) window.scrollBy({ top: Math.min(r.bottom - bot, r.top - 80), behavior: 'smooth' }); }, 380);
   },
+  dayEditId(el) { dayEditSheet(el.dataset.d); },
   dayEdit() { dayEditSheet(topSheet().dayId); },
   dayAdd() { const p = activeProgram(); if (!p) return; const d = { id: uid(), name: `Jour ${p.days.length + 1}`, exercises: [] }; p.days.push(d); save(); render(); dayEditSheet(d.id); },
   dayMove(el) { const c = topSheet(), ex = c.dy.exercises, i = +el.dataset.i, j = i + Number(el.dataset.v); if (j < 0 || j >= ex.length) return; [ex[i], ex[j]] = [ex[j], ex[i]]; save(); paintSheet(c); },
