@@ -1496,16 +1496,3 @@ body::before { z-index: 46; }
 /* Accueil : plus de jour au-dessus du nom ; même hauteur de pilule, nom centré verticalement */
 .day-pills.fill .day-row { flex: 1 1 0 !important; align-items: center !important; }
 .day-pills.fill .day-row .main { display: flex; align-items: center; }
-
-/* Accueil : carte de séance avec photo en fond (assombrie à gauche pour lire le nom) */
-.day-row.photo { position: relative; overflow: hidden; isolation: isolate; background: #0b0d12 !important; }
-.day-row.photo .dr-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
-.day-pills .day-row.photo::before { display: block !important; content: ""; position: absolute; inset: 0; height: auto; left: 0; top: 0; z-index: -1; background: linear-gradient(90deg, rgba(0,0,0,.82) 0%, rgba(0,0,0,.45) 45%, rgba(0,0,0,0) 80%); }
-.day-row.photo::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
-.day-row.photo.done::after { box-shadow: inset 0 0 0 1.5px var(--green); }
-.day-row.photo.next::after { box-shadow: inset 0 0 0 2px var(--blue); }
-.day-row.photo .main .t { display: flex !important; flex-direction: column; }
-.day-row.photo .dn { color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.4); }
-.day-row.photo .dx { font-size: 13px; font-weight: 500; color: rgba(255,255,255,.72); margin-top: 2px; }
-.day-pills .day-row .dx { display: block; }
-.day-row.photo .abs-badge { background: rgba(28,16,40,.78) !important; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
