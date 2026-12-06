@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v142';
+const APP_VERSION = 'husofit-v143';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 // Écran de mise à jour : le logo fait des demi-tours pendant le rechargement
 function showUpdating() {
@@ -1105,7 +1105,8 @@ function renderLiveCard() {
   const L = S.live, c = $('.day-row.live'); if (!c || !L) return;
   const resting = !!L.restEnd, paused = L.restPause != null;
   const clk = c.querySelector('.lv-clk');
-  if (resting) { const left = Math.max(0, (paused ? L.restPause : L.restEnd - Date.now()) / 1000); clk.textContent = fmtClock(Math.ceil(left)); }
+  let restF = null;
+  if (resting) { const left = Math.max(0, (paused ? L.restPause : L.restEnd - Date.now()) / 1000); clk.textContent = fmtClock(Math.ceil(left)); restF = clamp(left / (L.restTotal || 1), 0, 1); }
   else { // un point par exercice : blanc = fait, vert = en cours
     const i = L.exercises.findIndex((x) => x.sets.some((st) => !st.done)), cur = i < 0 ? L.exercises.length : i;
     const h = `<span class="lv-dots" aria-label="exercice ${Math.min(cur + 1, L.exercises.length)} sur ${L.exercises.length}">${L.exercises.map((_, j) => `<i${j < cur ? ' class="on"' : j === cur ? ' class="cur"' : ''}></i>`).join('')}</span>`;
@@ -1113,7 +1114,8 @@ function renderLiveCard() {
   }
   c.classList.toggle('resting', resting);
   const all = L.exercises.reduce((a, x) => a + x.sets.length, 0), dn = L.exercises.reduce((a, x) => a + x.sets.filter((st) => st.done).length, 0);
-  c.querySelector('.lv-fill').style.width = `${all ? (100 * dn) / all : 0}%`;
+  // repos : le remplissage devient le minuteur et se vide ; sinon progression de la séance
+  c.querySelector('.lv-fill').style.width = `${restF != null ? restF * 100 : all ? (100 * dn) / all : 0}%`;
 }
 function renderHeadLive() {
   renderLiveCard();

@@ -1525,3 +1525,4 @@ body::before { z-index: 46; }
 .lv-dots i { width: 8px; height: 8px; border-radius: 50%; background: color-mix(in srgb, var(--label) 22%, transparent); }
 .lv-dots i.on { background: var(--label); }
 .lv-dots i.cur { background: var(--green); }
+.day-row.live.resting .lv-fill { transition: width 1s linear, background-color .3s ease; }
