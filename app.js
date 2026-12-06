@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v163';
+const APP_VERSION = 'husofit-v164';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 // Écran de mise à jour : le logo fait des demi-tours pendant le rechargement
 function showUpdating() {
@@ -156,14 +156,6 @@ function suggestKg(e, j) {
   const prev = lastSetsFor(e.exId);
   if (prev && prev.length) { const p = prev[j] || prev[prev.length - 1]; if (p && Number.isFinite(p.kg)) return nf(p.kg, 2); }
   return e.kg ? nf(e.kg, 2) : '';
-}
-// B : la série tapée bat-elle la même série de la dernière fois ? (plus lourd, ou autant avec plus de reps)
-function beatsLast(e, j) {
-  const prev = lastSetsFor(e.exId), s = e.sets[j]; if (!prev || !prev.length || !s) return false;
-  const p = prev[j] || prev[prev.length - 1], kg = num(s.kg), reps = num(s.reps);
-  if (e.bw) return reps > (p.reps || 0);
-  if (!(kg > 0)) return false;
-  return kg > (p.kg || 0) + 0.01 || (kg >= (p.kg || 0) - 0.01 && reps > (p.reps || 0));
 }
 function lastSetsFor(exId) {
   for (const s of sessionsSorted()) { const e = s.exercises.find((x) => x.exId === exId); if (e && e.sets.length) return e.sets; }
@@ -601,10 +593,7 @@ views.train = () => {
       // séance en cours : affichée dans sa carte (en plus de la pilule en haut), un appui la rouvre
       return cell({ a: 'liveOpen', cls: 'day-row lvc', data: `data-d="${d.id}"`, t: `<i class="lv-fill"></i><span class="lv-top">${dayLabel(d)}<span class="lv-clk"></span></span>` });
     }
-    const row = cell({ a: 'dayOpen', cls: `day-row${isNext ? ' next' : isDone ? ' done' : ''}${isDone && ui.jdPre === d.id ? ' jd-pre' : ''}`, data: `data-d="${d.id}" aria-expanded="${ui.dayOpenId === d.id}"`, t: dayLabel(d), v });
-    const exs = groupAbs(d.exercises || [], (e) => `<button class="dx-row" data-a="exNotes" data-x="${e.exId}">${exIcon(exById(e.exId))}<span class="dx-n">${esc(exById(e.exId).name)}</span>${notesFor(e.exId).length ? `<span class="dx-note">${ICON.note}<b>${notesFor(e.exId).length}</b></span>` : ''}</button>`) || '<div class="empty">Aucun exercice.</div>';
-    return `<div class="day-acc${ui.dayOpenId === d.id ? ' open' : ''}" data-acc="${d.id}">${row}<div class="day-exp"><div class="day-exp-in"><div class="dx-list">${exs}</div>
-      <div class="dx-btns"><button class="btn tinted" data-a="dayEditId" data-d="${d.id}">Modifier</button><button class="btn filled" data-a="startWorkout" data-p="${prog.id}" data-d="${d.id}">${ICON.play} Commencer</button></div></div></div></div>`;
+    return cell({ a: 'dayOpen', cls: `day-row${isNext ? ' next' : isDone ? ' done' : ''}${isDone && ui.jdPre === d.id ? ' jd-pre' : ''}`, data: `data-d="${d.id}"`, t: dayLabel(d), v });
   }).join('') : '';
   // semaine : petite pastille à anneau à côté du titre (l'anneau avance en douceur quand une séance s'ajoute)
   let wk = '';
@@ -695,18 +684,6 @@ views.track = () => {
   const since = [];
   if (W.length > 1) since.push(`${W[W.length - 1].kg - W[0].kg > 0 ? '+' : '−'}${nf1(Math.abs(W[W.length - 1].kg - W[0].kg))} kg`);
   if (T.length > 1) since.push(`${T[T.length - 1].waist - T[0].waist > 0 ? '+' : '−'}${nf1(Math.abs(T[T.length - 1].waist - T[0].waist))} cm`);
-  // D : objectif de poids (barre du départ jusqu'au poids visé)
-  const goal = S.settings.goalKg;
-  let goalCard = '';
-  if (goal && W.length) {
-    const start = S.settings.goalStart || W[0].kg, now = W[W.length - 1].kg, dir = goal < start ? -1 : 1;
-    const total = Math.abs(goal - start) || 1, done = clamp(((now - start) * dir) / total, 0, 1), moved = (now - start) * dir, left = Math.max(0, (goal - now) * dir);
-    const first = ui.goalSeen !== true; ui.goalSeen = true;
-    goalCard = `<button class="card goal-card" data-a="goalEdit"><div class="goal-top"><span class="k">Objectif</span><b>${nf1(goal)} kg</b></div>
-      <div class="goal-bar${first && !reduceMotion() ? ' grow' : ''}" style="--p:${(done * 100).toFixed(1)}%"><b></b></div>
-      <div class="goal-l"><span>Départ ${nf1(start)}</span><span>${left <= 0.05 ? 'Objectif atteint' : `Encore ${nf1(left)} kg`}</span></div>
-      ${moved > 0.05 ? `<div class="goal-t">${nf1(moved)} kg ${dir < 0 ? 'perdus' : 'pris'}</div>` : ''}</button>`;
-  } else if (W.length) goalCard = `<div class="group">${cell({ a: 'goalEdit', t: 'Fixer un objectif de poids' })}</div>`;
   const sel = ui.chart === 'waist' ? T : W;
   const chart = healthChart(sel.map((c) => ({ x: parseKey(c.date).getTime(), y: c[ui.chart] })), ui.chart === 'kg' ? 'kg' : 'cm', ui.range);
   const rows = cs.slice().reverse().map((c) => {
@@ -720,7 +697,6 @@ views.track = () => {
       ${since.length ? `<div class="foot">Depuis le ${fmtDay(cs[0].date, { day: 'numeric', month: 'long' })} : ${since.join(' · ')}</div>` : ''}
       <button class="btn ${due ? 'filled' : 'tinted'} block" data-a="checkNew">${due ? 'Ajouter ma mesure de la semaine' : 'Ajouter une mesure'}</button>
     </div>
-    ${goalCard ? `<div class="section">${goalCard}</div>` : ''}
     <div class="section"><div class="section-h">Évolution</div><div class="card">
       <div class="segment" role="tablist"><button class="${ui.chart === 'kg' ? 'on' : ''}" data-a="chart" data-v="kg">Poids</button><button class="${ui.chart === 'waist' ? 'on' : ''}" data-a="chart" data-v="waist">Tour de taille</button></div>
       ${chart}</div></div>
@@ -846,7 +822,6 @@ function mkLiveEx(exId, tpl) {
   return { exId, target: tpl ? `${tpl.sets} × ${tpl.reps}` : '', repsT: tpl && /^\d+$/.test(String(tpl.reps).trim()) ? String(tpl.reps).trim() : '', kg: (tpl && tpl.kg) || 0, note: (tpl && tpl.note) || '', rest: (tpl && tpl.rest) || S.settings.rest, bw: !!(tpl && tpl.bw), fixed: !!(tpl && tpl.fixed), perSide: !!(tpl && tpl.perSide), hold: (tpl && tpl.hold) || 0, sides: (tpl && tpl.sides) || 1, sets: Array.from({ length: n }, () => ({ kg: '', reps: '', done: false })) };
 }
 function startWorkout(progId, dayId) {
-  ui.dayOpenId = null;
   if (S.live) { ui.liveOpen = true; render(); toast('Une séance est déjà en cours'); return; }
   const prog = S.programs.find((p) => p.id === progId);
   const dy = prog && prog.days.find((d) => d.id === dayId);
@@ -938,20 +913,19 @@ function liveExCard(e, i) {
     const p = prev[j];
     const phKg = suggestKg(e, j);
     const phR = p ? p.reps : j > 0 && e.sets[j - 1].reps !== '' ? e.sets[j - 1].reps : (e.repsT || '');
-    return `<div class="row-wrap ${s.done ? 'done' : ''}${beatsLast(e, j) ? ' up' : ''}"><span class="sn">${j + 1}</span>
+    return `<div class="row-wrap ${s.done ? 'done' : ''}"><span class="sn">${j + 1}</span>
       <label class="uf"><input type="text" inputmode="numeric" id="ls-${i}-${j}-reps" value="${esc(s.reps)}" placeholder="${esc(phR)}" data-in="liveSet" data-e="${i}" data-s="${j}" data-f="reps" aria-label="${holdOf(e) ? 'Secondes' : 'Répétitions'} série ${j + 1}"><span class="u">${holdOf(e) ? 's' : e.perSide ? 'reps / côté' : 'reps'}</span></label>
-      ${e.bw ? '' : `<label class="uf"><input type="text" inputmode="decimal" id="ls-${i}-${j}-kg" value="${esc(s.kg)}" placeholder="${esc(phKg)}" data-in="liveSet" data-e="${i}" data-s="${j}" data-f="kg" aria-label="Charge série ${j + 1}"><span class="u">kg</span><b class="upb" aria-hidden="true">↑</b></label>`}
+      ${e.bw ? '' : `<label class="uf"><input type="text" inputmode="decimal" id="ls-${i}-${j}-kg" value="${esc(s.kg)}" placeholder="${esc(phKg)}" data-in="liveSet" data-e="${i}" data-s="${j}" data-f="kg" aria-label="Charge série ${j + 1}"><span class="u">kg</span></label>`}
       <button class="tick ${s.done ? 'on' : ''}" data-a="liveToggle" data-e="${i}" data-s="${j}" aria-label="Valider la série ${j + 1}">${ICON.check}</button></div>`;
   }).join('');
   const note = cleanNote(e.note);
-  // B : meilleure série de la dernière fois (la plus lourde, puis le plus de reps)
-  const top = prev.reduce((a, x) => (!a || (num(x.kg) || 0) > (num(a.kg) || 0) || ((num(x.kg) || 0) === (num(a.kg) || 0) && (x.reps || 0) > (a.reps || 0)) ? x : a), null);
-  const lastTxt = top ? (e.bw || !(num(top.kg) > 0) ? `${top.reps} ${holdOf(e) ? 's' : 'reps'}` : `${nf(num(top.kg), 2)} kg × ${top.reps}`) : '';
-  const meta = [e.target ? esc(e.target) : '', !top && e.kg ? `<b>${nf(e.kg, 2)} kg</b>` : '', note ? esc(note) : ''].filter(Boolean).join(' · ');
+  const lastKg = prev.length ? Math.max(...prev.map((x) => num(x.kg) || 0)) : 0;
+  const showKg = lastKg || e.kg;
+  const meta = [e.target ? esc(e.target) : '', showKg ? `<b>${nf(showKg, 2)} kg</b>` : '', note ? esc(note) : ''].filter(Boolean).join(' · ');
   const notes = notesFor(e.exId), lastNote = notes[0];
   const curI = S.live.exercises.findIndex((x) => x.sets.some((st) => !st.done));
   const pos = i === curI ? ' cur' : curI >= 0 && i > curI ? ' later' : '';
-  return `<div class="exc${pos}" data-ex="${i}"><div class="hd">${exIcon(ex)}<div class="grow"><h3>${esc(ex.name)}</h3>${meta ? `<div class="meta">${meta}</div>` : ''}${lastTxt ? `<div class="meta last">La dernière fois : <b>${lastTxt}</b></div>` : ''}</div>
+  return `<div class="exc${pos}" data-ex="${i}"><div class="hd">${exIcon(ex)}<div class="grow"><h3>${esc(ex.name)}</h3>${meta ? `<div class="meta">${meta}</div>` : ''}</div>
       ${noteBtn(e.exId)}
       <button class="icon-btn plain" data-a="exHist" data-e="${i}" aria-label="Historique et options">${ICON.clock}</button>
       ${allDone ? `<button class="icon-btn plain" data-a="liveCollapse" data-e="${i}" aria-label="Réduire">${ICON.up}</button>` : ''}</div>
@@ -1076,27 +1050,6 @@ function liveShrink(lv) {
   setTimeout(() => { root.hidden = true; root.innerHTML = ''; }, 500);
 }
 // Rouvrir depuis la barre : la séance remonte en plein écran, l'accueil recule légèrement derrière
-// Accueil : la carte touchée reste en place, les séances au-dessus remontent et celles en dessous descendent
-function spreadFrom(card) {
-  if (!card || reduceMotion() || !card.animate) return null;
-  const list = [...document.querySelectorAll('.day-pills .day-row')], i = list.indexOf(card); if (i < 0) return null;
-  const ease = 'cubic-bezier(.32,.72,0,1)', anims = [];
-  list.forEach((c, j) => {
-    if (j === i) { anims.push(c.animate([{ transform: 'none' }, { transform: 'scale(1.03)' }], { duration: 380, easing: ease, fill: 'forwards' })); return; }
-    const d = j < i ? -1 : 1, k = Math.abs(j - i);
-    anims.push(c.animate([{ transform: 'none', opacity: 1 }, { transform: `translateY(${d * (18 + 10 * k)}px) scale(.96)`, opacity: 0.4 }], { duration: 380, delay: 25 * (k - 1), easing: ease, fill: 'forwards' }));
-  });
-  return () => anims.forEach((a) => { try { a.reverse(); a.finished.then(() => a.cancel()).catch(() => {}); } catch (e) { /* rien */ } });
-}
-// E : l'écran s'ouvre depuis la carte touchée (il grandit à partir de sa forme)
-function morphFrom(el, r, rad = 20) {
-  if (!el || !r || reduceMotion() || !el.animate) return false;
-  const R = el.getBoundingClientRect(), t = Math.max(0, r.top - R.top), l = Math.max(0, r.left - R.left), b = Math.max(0, R.bottom - r.bottom), rt = Math.max(0, R.right - r.right);
-  const end = getComputedStyle(el).borderTopLeftRadius || '0px';
-  el.animate([{ clipPath: `inset(${t}px ${rt}px ${b}px ${l}px round ${rad}px)` }, { clipPath: `inset(0px 0px 0px 0px round ${end})` }], { duration: 520, easing: 'cubic-bezier(.45,0,.15,1)' });
-  const kids = [...el.children]; kids.forEach((k) => k.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 0, offset: 0.35 }, { opacity: 1, transform: 'none' }], { duration: 520, easing: 'ease-out' }));
-  return true;
-}
 function liveGrowFrom() {
   const lv = $('.live'); if (!lv || reduceMotion()) return;
   lv.classList.add('enter');
@@ -1162,20 +1115,17 @@ function renderLive() {
   clearTimeout(liveLeaveT);
   const opening = root.hidden || !cur || cur.classList.contains('leave');
   const L = S.live, sc = cur && !opening ? cur.scrollTop : 0;
-  const finAll = L.exercises.length > 0 && L.exercises.every((x) => x.sets.length && x.sets.every((st) => st.done));
-  const finPop = !opening && finAll && ui.finReady === false; // rebond seulement au moment où la dernière série est validée
   root.hidden = false; document.body.style.overflow = 'hidden'; document.body.classList.add('live-open');
   root.innerHTML = `<div class="live"><div class="live-head"><div class="in">
       <div class="left"><button class="icon-btn hb" data-a="liveMin" aria-label="Réduire la séance">${ICON.down}</button>
       <div class="mid"><div class="k">${esc(cap(new Date(L.startedAt).toLocaleDateString('fr-FR', { weekday: 'long' })))}</div><div class="n">${esc(sName(L.name))}</div></div>
       </div><div class="tpill" aria-label="Durée de la séance"><svg class="tp-ring" aria-hidden="true"><rect class="bg"/><rect class="fg"/></svg>${ICON.stopwatch}<span class="clock" id="clock">${fmtClock((Date.now() - L.startedAt) / 1000)}</span></div>
-      <div class="right"><div class="cap"><button class="quit" data-a="liveCancel" aria-label="Abandonner la séance">${lineIcon('xmark', 22)}</button><button class="done${finAll ? ' ready' : ''}${finPop ? ' pop' : ''}" data-a="liveFinish" aria-label="Terminer la séance">${ICON.check}</button></div></div></div></div>
+      <div class="right"><div class="cap"><button class="quit" data-a="liveCancel" aria-label="Abandonner la séance">${lineIcon('xmark', 22)}</button><button class="done" data-a="liveFinish" aria-label="Terminer la séance">${ICON.check}</button></div></div></div></div>
     <div class="live-body">${groupAbs(L.exercises, liveExCard, liveCircuit) || '<div class="exc"><div class="empty">Ajoute ton premier exercice.</div></div>'}
       <button class="btn add-ex" data-a="liveAddEx">${lineIcon('plus', 18)}Ajouter un exercice</button>
-      <button class="btn block fin${finAll ? ' ready' : ''}${finPop ? ' pop' : ''}" data-a="liveFinish"><span>${ICON.check}Terminer</span></button>
+      <button class="btn filled block" data-a="liveFinish">${ICON.check}Terminer</button>
       <button class="btn red block" data-a="liveCancel">Abandonner la séance</button></div></div>`;
   root.querySelector('.live').scrollTop = sc;
-  ui.finReady = finAll;
   drawPillRing();
   if (opening && !reduceMotion()) { const lv = root.querySelector('.live'); lv.classList.add('enter'); lv.addEventListener('animationend', () => lv.classList.remove('enter'), { once: true }); }
   renderRest();
@@ -1757,7 +1707,7 @@ const A = {
 
   startWorkout(el) { unlockAudio(); startWorkout(el.dataset.p, el.dataset.d); },
   startFree() { unlockAudio(); startWorkout(null, null); },
-  liveOpen(el) {
+  liveOpen() {
     const bar = $('#rest'), r = bar && !bar.hidden && bar.classList.contains('mini') ? bar.getBoundingClientRect() : null;
     ui.liveOpen = true; render(); wakeLock();
     if (r) liveGrowFrom(r);
@@ -1863,14 +1813,7 @@ const A = {
   platesLive(el) { const e = S.live.exercises[+el.dataset.e]; const f = e.sets.filter((s) => s.kg !== '').pop(); const p = lastSetsFor(e.exId); platesSheet(f ? num(f.kg) : e.kg || (p ? p[0].kg : 60)); },
   platesFrom(el) { platesSheet(num(el.dataset.kg)); },
 
-  dayOpen(el) {
-    // la carte s'agrandit sur place (les autres séances se décalent) ; un second appui la referme
-    const id = el.dataset.d, acc = el.closest('.day-acc'); if (!acc) { daySheet(id); return; }
-    const open = ui.dayOpenId !== id; ui.dayOpenId = open ? id : null;
-    document.querySelectorAll('.day-acc').forEach((a) => { const on = open && a === acc; a.classList.toggle('open', on); const b = a.querySelector('.day-row'); if (b) b.setAttribute('aria-expanded', on); });
-    if (open && !reduceMotion()) setTimeout(() => { const r = acc.getBoundingClientRect(), bot = window.innerHeight - 100; if (r.bottom > bot) window.scrollBy({ top: Math.min(r.bottom - bot, r.top - 80), behavior: 'smooth' }); }, 380);
-  },
-  dayEditId(el) { dayEditSheet(el.dataset.d); },
+  dayOpen(el) { daySheet(el.dataset.d); },
   dayEdit() { dayEditSheet(topSheet().dayId); },
   dayAdd() { const p = activeProgram(); if (!p) return; const d = { id: uid(), name: `Jour ${p.days.length + 1}`, exercises: [] }; p.days.push(d); save(); render(); dayEditSheet(d.id); },
   dayMove(el) { const c = topSheet(), ex = c.dy.exercises, i = +el.dataset.i, j = i + Number(el.dataset.v); if (j < 0 || j >= ex.length) return; [ex[i], ex[j]] = [ex[j], ex[i]]; save(); paintSheet(c); },
@@ -1922,14 +1865,6 @@ const A = {
   chart(el) { ui.chart = el.dataset.v; render(); },
   range(el) { ui.range = el.dataset.v; render(); },
   checkNew() { checkSheet(); },
-  goalEdit() {
-    const g = S.settings.goalKg, last = checksSorted().filter((c) => Number.isFinite(c.kg)).pop();
-    openSheet({ render: () => `${sheetHead('Objectif de poids')}
-      <form class="stack" data-submit="goalSave" style="gap:18px"><div class="form-group"><div class="fr"><label for="goal-kg">Poids visé</label><input type="text" inputmode="decimal" id="goal-kg" name="kg" value="${g ? nf1(g) : ''}" placeholder="${last ? nf1(Math.round(last.kg - 3)) : '75,0'}"><span class="u">kg</span></div></div>
-      <button class="btn filled block" type="submit">Enregistrer</button>
-      ${g ? '<button class="btn red block" type="button" data-a="goalDel">Retirer l’objectif</button>' : ''}</form>` });
-  },
-  goalDel() { delete S.settings.goalKg; delete S.settings.goalStart; save(); closeSheet(); render(); },
   checkEdit(el) { checkSheet(el.dataset.id); },
   checkDel() { const c = topSheet(); confirmSheet({ title: 'Supprimer cette mesure ?', onOk: () => { S.checks = S.checks.filter((x) => x.id !== c.id); save(); closeAllSheets(); render(); } }); },
 
@@ -1958,10 +1893,7 @@ const A = {
 
 const IN = {
   circKg(el) { el.style.width = `${Math.max(1, el.value.length) * 0.62 + 0.05}em`; S.live.exercises[+el.dataset.e].sets.forEach((s) => { if (!s.done) s.kg = el.value.trim(); }); save(); },
-  liveSet(el) {
-    const e = S.live.exercises[+el.dataset.e]; e.sets[+el.dataset.s][el.dataset.f] = el.value.trim(); save();
-    const r = el.closest('.row-wrap'); if (r) r.classList.toggle('up', beatsLast(e, +el.dataset.s)); // B : petit ↑ vert si tu fais mieux que la dernière fois
-  },
+  liveSet(el) { S.live.exercises[+el.dataset.e].sets[+el.dataset.s][el.dataset.f] = el.value.trim(); save(); },
   pickerQuery(el) { const c = topSheet(); c.query = el.value; $('#pickRes', c.el).innerHTML = c.results(); },
   plateKg(el) { const c = topSheet(); c.kg = num(el.value) || 0; $('#plRes', c.el).innerHTML = c.result(); },
   dayName(el) { const c = topSheet(); c.dy.name = el.value.trim() || c.dy.name; save(); },
@@ -1996,12 +1928,6 @@ const CH = {
   },
 };
 const SUB = {
-  goalSave(form) {
-    const kg = num(new FormData(form).get('kg')); if (!(kg > 25 && kg < 350)) { toast('Poids visé invalide'); return; }
-    const last = checksSorted().filter((c) => Number.isFinite(c.kg)).pop();
-    if (S.settings.goalKg !== kg) { S.settings.goalStart = last ? last.kg : kg; ui.goalSeen = false; } // départ = ton poids actuel
-    S.settings.goalKg = kg; save(); closeSheet(); render();
-  },
   checkSave(form) {
     const fd = new FormData(form), c = topSheet();
     const date = fd.get('date') || dkey(), kg = num(fd.get('kg')), waist = num(fd.get('waist'));
