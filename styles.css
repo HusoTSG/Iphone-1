@@ -1558,8 +1558,6 @@ body::before { z-index: 46; }
 .cal-d.on { background: var(--green) !important; color: #fff !important; }
 .cal-d.on.today { box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--green) !important; }
 /* C : exercice en cours avec contour blanc et halo, les suivants atténués */
-.exc.later { opacity: .55; transition: opacity .3s ease; }
-.exc.later:focus-within { opacity: 1; }
 /* D : validation d'une série, la coche se dessine et une onde verte part du rond */
 .tick { position: relative; }
 .tick.on.just svg path { stroke-dasharray: 24; animation: tick-draw .35s ease .08s both; }
