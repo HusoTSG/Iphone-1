@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v148';
+const APP_VERSION = 'husofit-v149';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 // Écran de mise à jour : le logo fait des demi-tours pendant le rechargement
 function showUpdating() {
@@ -285,7 +285,7 @@ function aiSummaryText() {
   L.push(`SÉANCES DES 8 DERNIÈRES SEMAINES (${recent.length})`);
   if (!recent.length) L.push('- Aucune');
   recent.forEach((s) => {
-    L.push(`${d(s.date)} · ${s.name}${s.duration ? ' (' + fmtDur(s.duration) + ')' : ''}`);
+    L.push(`${d(s.date)} · ${sName(s.name)}${s.duration ? ' (' + fmtDur(s.duration) + ')' : ''}`);
     s.exercises.forEach((e) => L.push(`  - ${exById(e.exId).name} : ${e.sets.map((x) => `${kgs(x.kg)} kg × ${x.reps}`).join(', ')}`));
   });
   L.push('');
@@ -569,6 +569,8 @@ const LINE = {
 const lineIcon = (k, size = 24) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${LINE[k] || LINE.dumbbell}</svg>`;
 const KIND_LINE = { upper: 'dumbbell', lower: 'leg', leg: 'leg', push: 'push', pull: 'pull', other: 'dumbbell' };
 const MUSCLE_LINE = { Pectoraux: 'push', Dos: 'pull', 'Épaules': 'press', Biceps: 'arm', Triceps: 'arm', Quadriceps: 'leg', Ischios: 'leg', Fessiers: 'leg', Mollets: 'leg', Abdos: 'abs', Cardio: 'heart' };
+// Nom de séance sans le jour prévu du programme : « Lundi · Upper » -> « Upper »
+const sName = (n) => { const p = String(n || '').split(/\s·\s/); return p.length > 1 ? p.slice(1).join(' · ') : String(n || ''); };
 const dayIcon = (d) => `<span class="line-ic">${lineIcon(KIND_LINE[dayKind(d.name)], 26)}</span>`;
 const exIcon = (ex) => `<span class="ex-ic">${lineIcon(MUSCLE_LINE[ex.muscle] || 'dumbbell', 20)}</span>`;
 const WD_FULL = ['', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
@@ -582,7 +584,7 @@ const dayLabel = (d) => {
 const views = {};
 views.train = () => {
   const k = dkey(), prog = activeProgram(), nx = nextWorkout();
-  const live = S.live ? `<div class="card" id="liveBanner"><div class="row"><div class="grow"><div class="overline">Séance en cours</div><h2>${esc(S.live.name)}</h2></div><span class="clock" style="font-size:17px">${fmtClock((Date.now() - S.live.startedAt) / 1000)}</span></div><div class="banner-btns"><button class="btn filled" data-a="liveOpen">Reprendre</button><button class="btn red" data-a="liveCancel">Abandonner</button></div></div>` : '';
+  const live = S.live ? `<div class="card" id="liveBanner"><div class="row"><div class="grow"><div class="overline">Séance en cours</div><h2>${esc(sName(S.live.name))}</h2></div><span class="clock" style="font-size:17px">${fmtClock((Date.now() - S.live.startedAt) / 1000)}</span></div><div class="banner-btns"><button class="btn filled" data-a="liveOpen">Reprendre</button><button class="btn red" data-a="liveCancel">Abandonner</button></div></div>` : '';
   const doneSet = prog ? doneThisWeek(prog) : new Set();
   const days = prog ? prog.days.map((d) => {
     const isNext = nx && !S.live && nx.day.id === d.id, isDone = doneSet.has(d.id);
@@ -598,15 +600,22 @@ views.train = () => {
 };
 
 // ---------- Vue Historique ----------
+// Pastille colorée par type de séance (2 lettres), même couleur pour un même nom
+const SESS_COL = ['#417cda', '#30d158', '#ff9f0a', '#bf5af2', '#ff375f', '#64d2ff'];
+function sessPill(s) {
+  const n = sName(s.name), h = [...n.toLowerCase()].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7), c = SESS_COL[h % SESS_COL.length];
+  return `<span class="sess-pill" style="--c:${c}" aria-hidden="true">${esc(n.replace(/[^A-Za-zÀ-ÿ]/g, '').slice(0, 2) || '•')}</span>`;
+}
 views.history = () => {
   const ss = sessionsSorted();
+  const maxVol = Math.max(1, ...ss.map((s) => sessionVolume(s)));
   const month = dkey().slice(0, 7);
   const ms = ss.filter((s) => s.date.startsWith(month));
   let list = '', cur = '';
   ss.forEach((s) => {
     const m = cap(parseKey(s.date).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }));
     if (m !== cur) { if (cur) list += '</div></div>'; cur = m; list += `<div class="section"><div class="section-h">${m}</div><div class="group">`; }
-    list += swipeRow('session', s.id, cell({ a: 'sessionOpen', cls: 'swipe-fg', data: `data-id="${s.id}"`, t: esc(s.name), s: `${fmtShort(s.date)}${s.duration ? ' · ' + fmtDur(s.duration) : ''} · ${sessionSets(s)} séries`, v: s.prs && s.prs.length ? `<span class="pill pr">${s.prs.length} record${s.prs.length > 1 ? 's' : ''}</span>` : '' }));
+    list += swipeRow('session', s.id, cell({ a: 'sessionOpen', cls: 'swipe-fg', data: `data-id="${s.id}"`, badge: sessPill(s), t: esc(sName(s.name)), s: `${fmtShort(s.date)}${s.duration ? ' · ' + fmtDur(s.duration) : ''} · ${nf(sessionVolume(s) / 1000, 1)} t`, v: `${s.prs && s.prs.length ? `<span class="pill pr">${s.prs.length} record${s.prs.length > 1 ? 's' : ''}</span>` : ''}<span class="vol-bar" aria-hidden="true"><b style="width:${Math.round((100 * sessionVolume(s)) / maxVol)}%"></b></span>` }));
   });
   if (cur) list += '</div></div>';
   if (ss.length) list += '<div class="section-f">Glisse une séance vers la gauche pour la supprimer.</div>';
@@ -632,7 +641,7 @@ function calendarCard(ss) {
   for (let d = 1; d <= days; d++) {
     const k = `${m}-${String(d).padStart(2, '0')}`, list = byDay[k];
     const cls = `cal-d${list ? ' on' : ''}${k === today ? ' today' : ''}${k > today ? ' future' : ''}`;
-    cells += list ? `<button class="${cls}" data-a="sessionOpen" data-id="${list[list.length - 1].id}" aria-label="${d}, ${esc(list.map((s) => s.name).join(', '))}">${d}</button>` : `<span class="${cls}">${d}</span>`;
+    cells += list ? `<button class="${cls}" data-a="sessionOpen" data-id="${list[list.length - 1].id}" aria-label="${d}, ${esc(list.map((s) => sName(s.name)).join(', '))}">${d}</button>` : `<span class="${cls}">${d}</span>`;
   }
   const title = cap(first.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }));
   const chevL = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
@@ -645,6 +654,14 @@ function calendarCard(ss) {
 }
 
 // ---------- Vue Suivi ----------
+// Mini-courbe des dernières mesures (verte si ça baisse, orange si ça monte)
+function spark(v) {
+  if (v.length < 2) return '';
+  const lo = Math.min(...v), hi = Math.max(...v), r = hi - lo || 1;
+  const pts = v.map((y, i) => `${((i / (v.length - 1)) * 100).toFixed(1)},${(3 + (1 - (y - lo) / r) * 24).toFixed(1)}`).join(' ');
+  const c = v[v.length - 1] <= v[0] ? 'var(--green)' : 'var(--orange)';
+  return `<svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+}
 views.track = () => {
   const cs = checksSorted();
   const series = (key) => cs.filter((c) => Number.isFinite(c[key]));
@@ -653,7 +670,7 @@ views.track = () => {
   const due = !lastAny || daysBetween(lastAny.date, dkey()) >= 7;
   const metric = (label, list, key, unit) => {
     const last = list[list.length - 1], prev = list[list.length - 2];
-    return `<div class="metric"><span class="k">${label}</span><span class="v">${last ? nf1(last[key]) : '—'}<small>${unit}</small></span>${prev ? delta(last[key] - prev[key], unit) : `<span class="delta flat">${last ? 'Première mesure' : 'Pas encore mesuré'}</span>`}</div>`;
+    return `<div class="metric"><span class="k">${label}</span><span class="v">${last ? nf1(last[key]) : '—'}<small>${unit}</small></span>${prev ? delta(last[key] - prev[key], unit) : `<span class="delta flat">${last ? 'Première mesure' : 'Pas encore mesuré'}</span>`}${spark(list.slice(-8).map((c) => c[key]))}</div>`;
   };
   const since = [];
   if (W.length > 1) since.push(`${W[W.length - 1].kg - W[0].kg > 0 ? '+' : '−'}${nf1(Math.abs(W[W.length - 1].kg - W[0].kg))} kg`);
@@ -888,7 +905,9 @@ function liveExCard(e, i) {
   const showKg = lastKg || e.kg;
   const meta = [e.target ? esc(e.target) : '', showKg ? `<b>${nf(showKg, 2)} kg</b>` : '', note ? esc(note) : ''].filter(Boolean).join(' · ');
   const notes = notesFor(e.exId), lastNote = notes[0];
-  return `<div class="exc" data-ex="${i}"><div class="hd">${exIcon(ex)}<div class="grow"><h3>${esc(ex.name)}</h3>${meta ? `<div class="meta">${meta}</div>` : ''}</div>
+  const curI = S.live.exercises.findIndex((x) => x.sets.some((st) => !st.done));
+  const pos = i === curI ? ' cur' : curI >= 0 && i > curI ? ' later' : '';
+  return `<div class="exc${pos}" data-ex="${i}"><div class="hd">${exIcon(ex)}<div class="grow"><h3>${esc(ex.name)}</h3>${meta ? `<div class="meta">${meta}</div>` : ''}</div>
       ${noteBtn(e.exId)}
       <button class="icon-btn plain" data-a="exHist" data-e="${i}" aria-label="Historique et options">${ICON.clock}</button>
       ${allDone ? `<button class="icon-btn plain" data-a="liveCollapse" data-e="${i}" aria-label="Réduire">${ICON.up}</button>` : ''}</div>
@@ -1081,7 +1100,7 @@ function renderLive() {
   root.hidden = false; document.body.style.overflow = 'hidden'; document.body.classList.add('live-open');
   root.innerHTML = `<div class="live"><div class="live-head"><div class="in">
       <div class="left"><button class="icon-btn hb" data-a="liveMin" aria-label="Réduire la séance">${ICON.down}</button>
-      <div class="mid">${(() => { const [a, ...b] = L.name.split(/\s·\s/); return b.length ? `<div class="k">${esc(a)}</div><div class="n">${esc(b.join(' · '))}</div>` : `<div class="n">${esc(L.name)}</div>`; })()}</div>
+      <div class="mid"><div class="k">${esc(cap(new Date(L.startedAt).toLocaleDateString('fr-FR', { weekday: 'long' })))}</div><div class="n">${esc(sName(L.name))}</div></div>
       </div><div class="tpill" aria-label="Durée de la séance"><svg class="tp-ring" aria-hidden="true"><rect class="bg"/><rect class="fg"/></svg>${ICON.stopwatch}<span class="clock" id="clock">${fmtClock((Date.now() - L.startedAt) / 1000)}</span></div>
       <div class="right"><div class="cap"><button class="quit" data-a="liveCancel" aria-label="Abandonner la séance">${lineIcon('xmark', 22)}</button><button class="done" data-a="liveFinish" aria-label="Terminer la séance">${ICON.check}</button></div></div></div></div>
     <div class="live-body">${groupAbs(L.exercises, liveExCard, liveCircuit) || '<div class="exc"><div class="empty">Ajoute ton premier exercice.</div></div>'}
@@ -1201,8 +1220,8 @@ function renderRest() {
     const PLAY = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
     const ctrls = `<button class="btn sm" data-a="restAdd" data-v="-15">−15</button><button class="btn sm" data-a="restAdd" data-v="15">+15</button><button class="btn sm filled" data-a="restSkip">Passer</button>`;
     if (!mini) el.innerHTML = `<div class="prog"></div><div class="in"><div class="grow"><div class="foot">${paused ? 'En pause' : 'Repos'}</div><div class="t" id="restT"></div></div>${ctrls}</div>`;
-    else if (resting) el.innerHTML = `<div class="prog"></div><div class="in"><button class="mini-open" data-a="liveOpen" aria-label="Rouvrir la séance"><span class="foot">Repos · ${esc(L.name)}</span><span class="t" id="restT"></span></button>${ctrls}</div>`;
-    else el.innerHTML = `<div class="in"><button class="mini-open" data-a="liveOpen" aria-label="Rouvrir la séance"><span class="foot">Séance en cours</span><span class="mn">${esc(L.name)}</span></button><span class="clock" id="miniClock"></span><button class="btn sm mini-x" data-a="liveCancel" aria-label="Abandonner la séance">${lineIcon('xmark', 18)}</button><button class="btn sm filled" data-a="liveOpen">Ouvrir</button></div>`;
+    else if (resting) el.innerHTML = `<div class="prog"></div><div class="in"><button class="mini-open" data-a="liveOpen" aria-label="Rouvrir la séance"><span class="foot">Repos · ${esc(sName(L.name))}</span><span class="t" id="restT"></span></button>${ctrls}</div>`;
+    else el.innerHTML = `<div class="in"><button class="mini-open" data-a="liveOpen" aria-label="Rouvrir la séance"><span class="foot">Séance en cours</span><span class="mn">${esc(sName(L.name))}</span></button><span class="clock" id="miniClock"></span><button class="btn sm mini-x" data-a="liveCancel" aria-label="Abandonner la séance">${lineIcon('xmark', 18)}</button><button class="btn sm filled" data-a="liveOpen">Ouvrir</button></div>`;
   }
   el.hidden = false;
   document.body.classList.toggle('has-mini', mini);
@@ -1356,7 +1375,7 @@ function finishWorkout() {
   save(true); closeAllSheets(); render();
   if (!exercises.length) { toast('Aucune série validée, rien d’enregistré'); return; }
   openSheet({
-    render: () => `${sheetHead('')}<div style="text-align:center" class="stack"><div class="logo-lock" aria-hidden="true"><i class="p1"></i><i class="p2"></i></div><h2>Séance terminée</h2><p class="muted small" style="margin:0">${esc(s.name)}</p></div>
+    render: () => `${sheetHead('')}<div style="text-align:center" class="stack"><div class="logo-lock" aria-hidden="true"><i class="p1"></i><i class="p2"></i></div><h2>Séance terminée</h2><p class="muted small" style="margin:0">${esc(sName(s.name))}</p></div>
       <div class="card"><div class="grid2"><div class="metric"><span class="k">Durée</span><span class="v">${fmtDur(s.duration)}</span></div><div class="metric"><span class="k">Volume</span><span class="v">${nf(sessionVolume(s))}<small>kg</small></span></div></div>
       ${weekDone ? `<div class="row"><span class="pill pr" style="background:var(--green);color:#fff">Semaine terminée</span><span class="small">${progL.days.length} séances sur ${progL.days.length}, bravo !</span></div>` : ''}
       ${newWeek ? `<div class="row"><span class="pill pr" style="background:var(--blue);color:#fff">Nouvelle semaine</span><span class="small">C’est reparti : le compteur repart à zéro.</span></div>` : ''}
@@ -1436,7 +1455,7 @@ function daySheet(dayId) {
     get dy() { const p = activeProgram(); return p && p.days.find((d) => d.id === this.dayId); },
     render() {
       const dy = this.dy; if (!dy) return sheetHead('');
-      return `${sheetHead(esc(dy.name), '<button class="link b" data-a="dayEdit">Modifier</button>')}
+      return `${sheetHead(esc(sName(dy.name)), '<button class="link b" data-a="dayEdit">Modifier</button>')}
         <div class="day-pills">${groupAbs(dy.exercises, (e) => `<button class="cell day-row ex-row" data-a="exNotes" data-x="${e.exId}">${exIcon(exById(e.exId))}<span class="main"><span class="t">${esc(exById(e.exId).name)}</span>${notesFor(e.exId)[0] ? `<span class="s ex-row-note">${esc(notesFor(e.exId)[0].text)}</span>` : ''}</span><span class="row-note${notesFor(e.exId).length ? ' has' : ''}">${ICON.note}${notesFor(e.exId).length ? `<b>${notesFor(e.exId).length}</b>` : ''}</span></button>`) || '<div class="empty">Aucun exercice.</div>'}</div>
         <button class="btn filled block" data-a="startWorkout" data-p="${activeProgram().id}" data-d="${dy.id}">${ICON.play} Commencer</button>`;
     },
@@ -1488,7 +1507,7 @@ function sessionSheet(id) {
   const s = S.sessions.find((x) => x.id === id); if (!s) return;
   openSheet({
     sid: id,
-    render: () => `${sheetHead(esc(s.name))}<div class="foot" style="text-align:center;margin-top:-10px">${cap(fmtDay(s.date))}${s.duration ? ' · ' + fmtDur(s.duration) : ''} · ${nf(sessionVolume(s))} kg soulevés</div>
+    render: () => `${sheetHead(esc(sName(s.name)))}<div class="foot" style="text-align:center;margin-top:-10px">${cap(fmtDay(s.date))}${s.duration ? ' · ' + fmtDur(s.duration) : ''} · ${nf(sessionVolume(s))} kg soulevés</div>
       ${s.exercises.map((e) => `<div class="section"><div class="section-h">${esc(exById(e.exId).name)}${(s.prs || []).includes(e.exId) ? ' · record' : ''}</div><div class="group">${e.sets.map((st, i) => cell({ t: `Série ${i + 1}`, v: `${nf(st.kg, 2)} kg × ${st.reps}`, chev: false })).join('')}</div></div>`).join('')}
       <button class="btn red block" data-a="sessionDel">Supprimer cette séance</button>`,
   });
@@ -1750,7 +1769,7 @@ const A = {
   dayMove(el) { const c = topSheet(), ex = c.dy.exercises, i = +el.dataset.i, j = i + Number(el.dataset.v); if (j < 0 || j >= ex.length) return; [ex[i], ex[j]] = [ex[j], ex[i]]; save(); paintSheet(c); },
   dayExDel(el) { const c = topSheet(); c.dy.exercises.splice(+el.dataset.i, 1); save(); paintSheet(c); },
   dayExAdd() { const c = topSheet(); exSearchSheet({ title: 'Exercice', onPick: (id) => { c.dy.exercises.push({ exId: id, sets: 3, reps: '8-12', rest: S.settings.rest, kg: 0, note: '' }); save(); paintSheet(c); } }); },
-  dayDelete() { const c = topSheet(); confirmSheet({ title: `Supprimer « ${esc(c.dy.name)} » ?`, onOk: () => { const p = c.prog; p.days = p.days.filter((d) => d.id !== c.dayId); save(); closeAllSheets(); render(); } }); },
+  dayDelete() { const c = topSheet(); confirmSheet({ title: `Supprimer « ${esc(sName(c.dy.name))} » ?`, onOk: () => { const p = c.prog; p.days = p.days.filter((d) => d.id !== c.dayId); save(); closeAllSheets(); render(); } }); },
   pick(el) { const c = topSheet(); closeSheet(); c.onPick(el.dataset.id); },
   pickMuscle(el) { const c = topSheet(); c.muscle = el.dataset.v; paintSheet(c); },
   exLibrary() { exSearchSheet({ title: 'Exercices' }); },
