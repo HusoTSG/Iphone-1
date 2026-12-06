@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v146';
+const APP_VERSION = 'husofit-v147';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 // Écran de mise à jour : le logo fait des demi-tours pendant le rechargement
 function showUpdating() {
@@ -993,6 +993,7 @@ let liveLeaveT = null;
 function showHomeUnderLive() {
   ui.liveOpen = false; ui.tab = 'train'; lastTab = 'train';
   const m = $('#main'); m.innerHTML = views.train(); m.className = 'v-train';
+  renderLiveCard(); const lc = $('.day-row.lvc'); if (lc) lc.classList.add('lv-enter'); // la carte de la séance arrive en douceur
   $$('.tabbar button').forEach((b) => b.classList.toggle('on', b.dataset.t === 'train')); placeTabInd(false);
   document.body.style.overflow = '';
 }

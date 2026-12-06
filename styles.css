@@ -1532,3 +1532,11 @@ body::before { z-index: 46; }
 @keyframes lv-fade { from { opacity: 0; } }
 @keyframes lv-pop { from { opacity: 0; transform: scale(.4); } }
 @media (prefers-reduced-motion: reduce) { .lv-in { animation: none !important; } }
+/* retour à l'accueil : la carte de la séance en cours se dessine pendant que la séance descend */
+.day-row.lvc.lv-enter { animation: lvc-ring .45s cubic-bezier(.2,.8,.2,1) .15s both; }
+.day-row.lvc.lv-enter .lv-fill { transform-origin: left center; animation: lvc-grow .6s cubic-bezier(.2,.8,.2,1) .25s both; }
+.day-row.lvc.lv-enter .lv-top { animation: lvc-txt .45s ease .3s both; }
+@keyframes lvc-ring { from { opacity: 0; transform: scale(.96); } }
+@keyframes lvc-grow { from { transform: scaleX(0); } }
+@keyframes lvc-txt { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { .day-row.lvc.lv-enter, .day-row.lvc.lv-enter * { animation: none !important; } }
