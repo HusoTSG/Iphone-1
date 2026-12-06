@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v152';
+const APP_VERSION = 'husofit-v153';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 // Écran de mise à jour : le logo fait des demi-tours pendant le rechargement
 function showUpdating() {
@@ -828,7 +828,16 @@ const isAbs = (e) => /^\s*abdos/i.test(e.note || '');
 function groupAbs(list, one, many = null) {
   let out = '', buf = '', idx = [];
   const flush = () => {
-    if (idx.length) out += `<div class="abs-group"><div class="abs-h">${lineIcon('abs', 18)}Abdos${many && idx.length > 1 ? '<span class="abs-sub">en circuit</span>' : ''}</div>${many && idx.length > 1 ? many(idx) : buf}</div>`;
+    // Séance en cours : quand tout le circuit d'abdos est validé, la case se replie en une ligne (comme un exercice)
+    const circ = many && idx.length > 1, X = S.live && S.live.exercises;
+    const allDone = circ && X && idx.every((i) => X[i].sets.length && X[i].sets.every((st) => st.done));
+    const open = allDone && S.live.absOpen && S.live.absOpen[idx[0]];
+    if (allDone && !open) {
+      const tours = Math.max(...idx.map((i) => X[i].sets.length));
+      out += `<div class="abs-group abs-folded" data-absg="${idx[0]}"><button class="exc folded" data-a="absExpand" data-e="${idx[0]}"><span class="ex-ic">${lineIcon('abs', 18)}</span><span class="grow"><span class="fn">Abdos</span><span class="fs">${idx.length} exercices · ${tours} tours</span></span><span class="fok">${ICON.check}</span></button></div>`;
+      buf = ''; idx = []; return;
+    }
+    if (idx.length) out += `<div class="abs-group"${circ ? ` data-absg="${idx[0]}"` : ''}><div class="abs-h">${lineIcon('abs', 18)}Abdos${circ ? '<span class="abs-sub">en circuit</span>' : ''}${open ? `<button class="icon-btn plain abs-up" data-a="absCollapse" data-e="${idx[0]}" aria-label="Réduire">${ICON.up}</button>` : ''}</div>${circ ? many(idx) : buf}</div>`;
     buf = ''; idx = [];
   };
   list.forEach((e, i) => { if (isAbs(e)) { buf += one(e, i); idx.push(i); } else { flush(); out += one(e, i); } });
@@ -1728,7 +1737,9 @@ const A = {
     c.forEach((i) => { const s = L.exercises[i].sets[k]; if (s) s.done = true; }); haptic();
     const e = L.exercises[c[c.length - 1]];
     L.restTotal = e.rest; L.restEnd = Date.now() + e.rest * 1000; L.restPause = null;
-    save(); morph(`.live [data-tour="${c[0]}-${k}"]`, renderLive);
+    const allDone = c.length > 1 && c.every((i) => L.exercises[i].sets.every((st) => st.done));
+    if (allDone && L.absOpen) delete L.absOpen[c[0]];
+    save(); morph(allDone ? `.live [data-absg="${c[0]}"]` : `.live [data-tour="${c[0]}-${k}"]`, renderLive);
     if (S.settings.iosTimer) runIosTimer(e.rest);
   },
   tourUndo(el) { const k = +el.dataset.k; (absCircuitOf(+el.dataset.e) || []).forEach((i) => { const s = S.live.exercises[i].sets[k]; if (s) s.done = false; }); if (ui.tourOpen) delete ui.tourOpen[`${el.dataset.e}-${k}`]; save(); renderLive(); },
@@ -1750,6 +1761,8 @@ const A = {
     else { hold.left = Math.max(0, (hold.end - Date.now()) / 1000); hold.paused = hold.phase; hold.phase = 'pause'; }
     holdUpdate();
   },
+  absExpand(el) { S.live.absOpen = { ...(S.live.absOpen || {}), [el.dataset.e]: true }; save(); morph(`.live [data-absg="${el.dataset.e}"]`, renderLive); },
+  absCollapse(el) { if (S.live.absOpen) delete S.live.absOpen[el.dataset.e]; save(); morph(`.live [data-absg="${el.dataset.e}"]`, renderLive); },
   liveExpand(el) { S.live.exercises[+el.dataset.e].collapsed = false; save(); morph(`.live [data-ex="${el.dataset.e}"]`, renderLive); },
   liveCollapse(el) { S.live.exercises[+el.dataset.e].collapsed = true; save(); morph(`.live [data-ex="${el.dataset.e}"]`, renderLive); },
   exHist(el) { exHistSheet(+el.dataset.e); },
