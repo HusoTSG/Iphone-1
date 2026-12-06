@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v149';
+const APP_VERSION = 'husofit-v150';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 // Écran de mise à jour : le logo fait des demi-tours pendant le rechargement
 function showUpdating() {
@@ -1280,8 +1280,14 @@ function drawPillRing() {
     el.setAttribute('x', x); el.setAttribute('y', x); el.setAttribute('width', rw); el.setAttribute('height', rh); el.setAttribute('rx', r); el.setAttribute('ry', r);
   });
   const fg = pill.querySelector('.tp-ring .fg');
-  fg.style.strokeDasharray = `${L} ${P - L + 0.01}`;
+  const f0 = ui.pillF != null && ui.pillF !== f ? ui.pillF : f, L0 = P * f0; ui.pillF = f;
   fg.style.strokeDashoffset = `${-(rw / 2 - r)}`; // départ en haut au centre
+  if (f0 !== f) { // nouvel exercice validé (ou dévalidé) : on part de l'ancienne longueur puis on anime
+    fg.style.transition = 'none'; fg.style.strokeDasharray = `${L0} ${P - L0 + 0.01}`; fg.style.opacity = f0 > 0.005 ? '1' : '0';
+    fg.getBoundingClientRect(); fg.style.transition = '';
+    if (f > f0) { pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump'); }
+  }
+  fg.style.strokeDasharray = `${L} ${P - L + 0.01}`;
   fg.style.opacity = f > 0.005 ? '1' : '0';
   pill.classList.toggle('full', f >= 1);
   pill.setAttribute('aria-label', `Durée de la séance, ${done} exercice${done > 1 ? 's' : ''} terminé${done > 1 ? 's' : ''} sur ${total}`);
@@ -1670,7 +1676,7 @@ const A = {
   liveToggle(el) {
     unlockAudio();
     const L = S.live, e = L.exercises[+el.dataset.e], j = +el.dataset.s, s = e.sets[j];
-    if (s.done) { s.done = false; save(); renderLive(); return; }
+    if (s.done) { s.done = false; save(); renderLive(); const t = $(`.live [data-a="liveToggle"][data-e="${el.dataset.e}"][data-s="${j}"]`); if (t) t.classList.add('unjust'); return; }
     const prev = (lastSetsFor(e.exId) || [])[j];
     if (s.kg === '') s.kg = suggestKg(e, j);
     if (s.reps === '') s.reps = prev ? String(prev.reps) : j > 0 && e.sets[j - 1].reps !== '' ? e.sets[j - 1].reps : (e.repsT || '');
