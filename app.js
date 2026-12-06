@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v136';
+const APP_VERSION = 'husofit-v137';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 // Écran de mise à jour : le logo fait des demi-tours pendant le rechargement
 function showUpdating() {
@@ -176,7 +176,7 @@ const todayWd = () => ((new Date().getDay() + 6) % 7) + 1;
 // Jours du programme déjà faits cette semaine (lundi → dimanche), quel que soit le jour où la séance a été faite
 // « Semaine » du programme = un cycle : il redémarre quand on refait un jour déjà fait, ou quand on refait le premier jour
 // (Lundi), même si c'est fait en avance le dimanche. Sans séance depuis la fin du cycle, il repart aussi au lundi suivant.
-function currentCycle(prog) {
+function currentCycle(prog, withLive = true) {
   const planned = prog.days.filter((d) => d.weekday).sort((a, b) => a.weekday - b.weekday);
   const first = (planned[0] || prog.days[0] || {}).id;
   const ids = new Set(prog.days.map((d) => d.id));
@@ -186,6 +186,9 @@ function currentCycle(prog) {
     if (!cyc || cyc.days.has(s.dayId) || (s.dayId === first && cyc.days.size > 0)) cyc = { days: new Set(), start: s.date, firstDay: s.dayId };
     cyc.days.add(s.dayId);
   }
+  // Séance en cours qui ouvre un nouveau cycle (ex. Upper lancé après une semaine complète) : le compteur repart à zéro dès le démarrage
+  const L = withLive && S.live && S.live.programId === prog.id && ids.has(S.live.dayId) ? S.live : null;
+  if (L && cyc && (cyc.days.has(L.dayId) || (L.dayId === first && cyc.days.size > 0))) return { days: new Set(), start: dkey() };
   if (!cyc) return { days: new Set(), start: null };
   // Lundi de rattachement : un Lundi fait le dimanche compte pour la semaine qui commence le lendemain
   const wd = ((parseKey(cyc.start).getDay() + 6) % 7) + 1;
@@ -193,7 +196,7 @@ function currentCycle(prog) {
   if (dkey() >= addDays(monday, 7)) return { days: new Set(), start: null };
   return cyc;
 }
-function doneThisWeek(prog) { return currentCycle(prog).days; }
+function doneThisWeek(prog, withLive = true) { return currentCycle(prog, withLive).days; }
 function nextWorkout() {
   const prog = activeProgram();
   if (!prog || !prog.days.length) return null;
@@ -1311,11 +1314,11 @@ function finishWorkout() {
     if (prevBest > 0 && Math.max(...e.sets.map((s) => e1rm(s.kg, s.reps))) > prevBest + 0.01) prs.push(e.exId);
   });
   const progL = S.programs.find((x) => x.id === L.programId);
-  const wasDone = progL ? doneThisWeek(progL).size : 0;
+  const wasDone = progL ? doneThisWeek(progL, false).size : 0;
   const s = { id: L.id, date: dkey(new Date(L.startedAt)), startedAt: L.startedAt, duration: Math.round((Date.now() - L.startedAt) / 1000), name: L.name, programId: L.programId, dayId: L.dayId, exercises, prs };
   if (exercises.length) S.sessions.push(s);
-  const newWeek = !!(exercises.length && progL && wasDone > 0 && doneThisWeek(progL).size === 1);
-  const weekDone = !!(exercises.length && progL && progL.days.length && wasDone < progL.days.length && doneThisWeek(progL).size >= progL.days.length);
+  const newWeek = !!(exercises.length && progL && wasDone > 0 && doneThisWeek(progL, false).size === 1);
+  const weekDone = !!(exercises.length && progL && progL.days.length && wasDone < progL.days.length && doneThisWeek(progL, false).size >= progL.days.length);
   S.live = null;
   try { if (wl) wl.release(); } catch (e) { /* rien */ }
   save(true); closeAllSheets(); render();
