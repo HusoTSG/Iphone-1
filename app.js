@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v144';
+const APP_VERSION = 'husofit-v145';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 // Écran de mise à jour : le logo fait des demi-tours pendant le rechargement
 function showUpdating() {
@@ -1116,7 +1116,10 @@ function renderLiveCard() {
   const all = L.exercises.reduce((a, x) => a + x.sets.length, 0), dn = L.exercises.reduce((a, x) => a + x.sets.filter((st) => st.done).length, 0);
   // repos : le remplissage devient le minuteur et se vide ; sinon progression de la séance
   const fill = c.querySelector('.lv-fill'), mode = restF != null ? 'r' : 'p';
-  if (fill.dataset.m !== mode) { fill.style.transition = 'none'; fill.dataset.m = mode; } // changement repos/effort : direct, sans aller-retour
+  if (fill.dataset.m !== mode) { // changement repos/effort : direct, sans aller-retour
+    if (fill.dataset.m === 'p' && mode === 'r') { [fill, clk].forEach((el) => { el.classList.remove('lv-in'); void el.offsetWidth; el.classList.add('lv-in'); }); } // début du repos : le temps saute
+    fill.style.transition = 'none'; fill.dataset.m = mode;
+  }
   fill.style.width = `${restF != null ? restF * 100 : all ? (100 * dn) / all : 0}%`;
   if (fill.style.transition) { void fill.offsetWidth; fill.style.transition = ''; }
 }
