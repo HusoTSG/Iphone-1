@@ -1655,3 +1655,8 @@ body::before { z-index: 46; }
 @media (prefers-reduced-motion: reduce) { .goal-bar b, .live .btn.fin, .live .btn.fin::before, .uf .upb { animation: none !important; } }
 .live .btn.fin > span svg { width: 20px; height: 20px; flex: none; }
 .goal-card .goal-bar { margin: 2px 0; }
+/* bouton valider en haut à droite : vert quand toutes les séries sont validées */
+.live-head .cap button.done.ready { background: var(--green) !important; color: #fff !important; }
+.live-head .cap .done.pop { animation: cap-pop .5s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes cap-pop { 0% { transform: scale(.6); } 55% { transform: scale(1.12); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .live-head .cap .done.pop { animation: none !important; } }

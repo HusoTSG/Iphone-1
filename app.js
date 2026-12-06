@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v161';
+const APP_VERSION = 'husofit-v162';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 // Écran de mise à jour : le logo fait des demi-tours pendant le rechargement
 function showUpdating() {
@@ -1072,6 +1072,18 @@ function liveShrink(lv) {
   setTimeout(() => { root.hidden = true; root.innerHTML = ''; }, 500);
 }
 // Rouvrir depuis la barre : la séance remonte en plein écran, l'accueil recule légèrement derrière
+// Accueil : la carte touchée reste en place, les séances au-dessus remontent et celles en dessous descendent
+function spreadFrom(card) {
+  if (!card || reduceMotion() || !card.animate) return null;
+  const list = [...document.querySelectorAll('.day-pills .day-row')], i = list.indexOf(card); if (i < 0) return null;
+  const ease = 'cubic-bezier(.32,.72,0,1)', anims = [];
+  list.forEach((c, j) => {
+    if (j === i) { anims.push(c.animate([{ transform: 'none' }, { transform: 'scale(1.03)' }], { duration: 380, easing: ease, fill: 'forwards' })); return; }
+    const d = j < i ? -1 : 1, k = Math.abs(j - i);
+    anims.push(c.animate([{ transform: 'none', opacity: 1 }, { transform: `translateY(${d * (18 + 10 * k)}px) scale(.96)`, opacity: 0.4 }], { duration: 380, delay: 25 * (k - 1), easing: ease, fill: 'forwards' }));
+  });
+  return () => anims.forEach((a) => { try { a.reverse(); a.finished.then(() => a.cancel()).catch(() => {}); } catch (e) { /* rien */ } });
+}
 // E : l'écran s'ouvre depuis la carte touchée (il grandit à partir de sa forme)
 function morphFrom(el, r, rad = 20) {
   if (!el || !r || reduceMotion() || !el.animate) return false;
@@ -1153,7 +1165,7 @@ function renderLive() {
       <div class="left"><button class="icon-btn hb" data-a="liveMin" aria-label="Réduire la séance">${ICON.down}</button>
       <div class="mid"><div class="k">${esc(cap(new Date(L.startedAt).toLocaleDateString('fr-FR', { weekday: 'long' })))}</div><div class="n">${esc(sName(L.name))}</div></div>
       </div><div class="tpill" aria-label="Durée de la séance"><svg class="tp-ring" aria-hidden="true"><rect class="bg"/><rect class="fg"/></svg>${ICON.stopwatch}<span class="clock" id="clock">${fmtClock((Date.now() - L.startedAt) / 1000)}</span></div>
-      <div class="right"><div class="cap"><button class="quit" data-a="liveCancel" aria-label="Abandonner la séance">${lineIcon('xmark', 22)}</button><button class="done" data-a="liveFinish" aria-label="Terminer la séance">${ICON.check}</button></div></div></div></div>
+      <div class="right"><div class="cap"><button class="quit" data-a="liveCancel" aria-label="Abandonner la séance">${lineIcon('xmark', 22)}</button><button class="done${finAll ? ' ready' : ''}${finPop ? ' pop' : ''}" data-a="liveFinish" aria-label="Terminer la séance">${ICON.check}</button></div></div></div></div>
     <div class="live-body">${groupAbs(L.exercises, liveExCard, liveCircuit) || '<div class="exc"><div class="empty">Ajoute ton premier exercice.</div></div>'}
       <button class="btn add-ex" data-a="liveAddEx">${lineIcon('plus', 18)}Ajouter un exercice</button>
       <button class="btn block fin${finAll ? ' ready' : ''}${finPop ? ' pop' : ''}" data-a="liveFinish"><span>${ICON.check}Terminer</span></button>
@@ -1742,10 +1754,13 @@ const A = {
   startWorkout(el) { unlockAudio(); startWorkout(el.dataset.p, el.dataset.d); },
   startFree() { unlockAudio(); startWorkout(null, null); },
   liveOpen(el) {
+    if (el && el.classList && el.classList.contains('lvc') && !reduceMotion() && !el.dataset.spread) { // les autres séances s'écartent, puis la séance s'ouvre
+      el.dataset.spread = '1'; spreadFrom(el); setTimeout(() => { delete el.dataset.spread; A.liveOpen(); }, 230); return;
+    }
     const bar = $('#rest'), r = bar && !bar.hidden && bar.classList.contains('mini') ? bar.getBoundingClientRect() : null;
     const card = el && el.classList && el.classList.contains('lvc') ? el.getBoundingClientRect() : null;
     ui.liveOpen = true; render(); wakeLock();
-    if (card) { const lv = $('.live'); if (lv) { lv.classList.remove('enter'); morphFrom(lv, card); } }
+    if (card) { const lv = $('.live'); if (lv) { lv.classList.remove('enter'); void lv.offsetWidth; lv.classList.add('enter'); } }
     else if (r) liveGrowFrom(r);
   },
   liveMin() { liveShrink($('.live')); },
@@ -1850,9 +1865,12 @@ const A = {
   platesFrom(el) { platesSheet(num(el.dataset.kg)); },
 
   dayOpen(el) {
-    const r = el.getBoundingClientRect(); daySheet(el.dataset.d);
-    const sh = topSheet() && topSheet().el.querySelector('.sheet');
-    if (sh && !reduceMotion()) { sh.classList.add('noanim'); morphFrom(sh, r); }
+    if (el.dataset.spread) return;
+    const back = spreadFrom(el), open = () => {
+      delete el.dataset.spread; daySheet(el.dataset.d);
+      const c = topSheet(); if (c && back) { const prev = c.onClose; c.onClose = () => { back(); if (prev) prev(); }; }
+    };
+    if (back) { el.dataset.spread = '1'; setTimeout(open, 200); } else open(); // on laisse le temps de voir les séances s'écarter
   },
   dayEdit() { dayEditSheet(topSheet().dayId); },
   dayAdd() { const p = activeProgram(); if (!p) return; const d = { id: uid(), name: `Jour ${p.days.length + 1}`, exercises: [] }; p.days.push(d); save(); render(); dayEditSheet(d.id); },
