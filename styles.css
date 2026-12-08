@@ -1628,14 +1628,3 @@ body::before { z-index: 46; }
 .abs-folded.shrink .fok { animation: hf-pop .5s cubic-bezier(.34,1.56,.64,1) .12s both; }
 .abs-group.grow:not(.abs-folded) > * { animation: hf-fade .35s ease both; }
 @media (prefers-reduced-motion: reduce) { .abs-folded .exc > *, .abs-folded .fok, .abs-group > * { animation: none !important; } }
-
-/* 27 — les feuilles montent avec un petit rebond */
-@keyframes up-bounce {
-  0% { transform: translateY(100%); box-shadow: 0 40px 0 var(--bg); }
-  62% { transform: translateY(-10px); box-shadow: 0 40px 0 var(--bg); }
-  82% { transform: translateY(3px); box-shadow: 0 40px 0 var(--bg); }
-  100% { transform: none; box-shadow: 0 40px 0 var(--bg); }
-}
-.sheet { animation: up-bounce .55s cubic-bezier(.25,.8,.35,1) !important; }
-.sheet.noanim { animation: none !important; }
-.sheet-wrap.closing .sheet { animation: sheet-down .26s cubic-bezier(.5,0,.75,0) both !important; }
