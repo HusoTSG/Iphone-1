@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v171';
+const APP_VERSION = 'husofit-v172';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 // Écran de mise à jour : le logo fait des demi-tours pendant le rechargement
 function showUpdating() {
@@ -2027,6 +2027,18 @@ function fixViewportGap() {
 }
 window.addEventListener('orientationchange', () => setTimeout(fixViewportGap, 300));
 
+// Lancement : le logo du démarrage file vers la place du titre (calculée ici, à la bonne taille)
+function introTarget() {
+  const svg = document.querySelector('#intro svg'), h = $('.train-h h1');
+  if (!svg) return;
+  if (!h || !h.offsetParent || ui.tab !== 'train' || S.live) { document.documentElement.classList.add('intro-plain'); return; }
+  const r = h.getBoundingClientRect(), w = parseFloat(getComputedStyle(svg).width) || 1, size = r.height * 0.92;
+  const st = svg.style;
+  st.setProperty('--ts', (size / w).toFixed(4));
+  st.setProperty('--tx', (r.left + size / 2 - innerWidth / 2).toFixed(1) + 'px');
+  st.setProperty('--ty', (r.top + r.height / 2 - innerHeight / 2).toFixed(1) + 'px');
+}
+
 async function boot() {
   fixViewportGap();
   await Store.open();
@@ -2036,7 +2048,7 @@ async function boot() {
   const msg = syncCoach();
   save();
   initTabbar();
-  applyTheme(); render(); placeTabInd(false);
+  applyTheme(); render(); placeTabInd(false); introTarget();
   if (msg && saved) toast(msg);
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* rien */ }
   try { if ('serviceWorker' in navigator && location.protocol === 'https:' && document.documentElement.classList.contains('pwa')) navigator.serviceWorker.register('sw.js'); } catch (e) { /* rien */ }
