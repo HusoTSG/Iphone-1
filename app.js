@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v166';
+const APP_VERSION = 'husofit-v167';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 // Écran de mise à jour : le logo fait des demi-tours pendant le rechargement
 function showUpdating() {
@@ -734,7 +734,8 @@ function render() {
   m.className = 'v-' + ui.tab;
   if (changed && !reduceMotion()) {
     // la page glisse dans le sens de l'onglet choisi, comme dans l'app Claude
-    void m.offsetWidth; m.classList.add(order.indexOf(ui.tab) > order.indexOf(prevTab) ? 'tab-in-r' : 'tab-in-l');
+    let ci = 0; $$('#main > .card, #main .cell, #main > .section > :not(.cell-group):not(:has(.cell))').forEach((el) => { if (ci < 12 && el.getBoundingClientRect().top < innerHeight) { el.classList.add('ci'); el.style.setProperty('--i', ci++); } });
+    m.classList.add('casc'); void m.offsetWidth;
     if (!tabDrag) requestAnimationFrame(() => tabTip());
   }
   $$('.tabbar button').forEach((b) => b.classList.toggle('on', b.dataset.t === ui.tab));
