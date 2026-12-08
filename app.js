@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v165';
+const APP_VERSION = 'husofit-v166';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 // Écran de mise à jour : le logo fait des demi-tours pendant le rechargement
 function showUpdating() {
@@ -1256,6 +1256,22 @@ function renderRest() {
 }
 let actx = null;
 function unlockAudio() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) { actx = null; } }
+// Petits sons doux : « set » = série ou tour validé, « fin » = séance terminée
+function sfx(kind) {
+  if (S.settings.sounds === false) return;
+  try {
+    unlockAudio(); if (!actx) return;
+    const t = actx.currentTime;
+    const notes = kind === 'fin' ? [[523.25, 0], [659.25, 0.11], [783.99, 0.22], [1046.5, 0.33]] : [[880, 0], [1318.5, 0.07]];
+    const vol = kind === 'fin' ? 0.12 : 0.09, len = kind === 'fin' ? 0.5 : 0.22;
+    notes.forEach(([f, o]) => {
+      const osc = actx.createOscillator(), g = actx.createGain();
+      osc.type = 'sine'; osc.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t + o); g.gain.exponentialRampToValueAtTime(vol, t + o + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + o + len);
+      osc.connect(g); g.connect(actx.destination); osc.start(t + o); osc.stop(t + o + len + 0.02);
+    });
+  } catch (e) { /* son indisponible */ }
+}
 function beep() {
   try {
     unlockAudio();
@@ -1428,7 +1444,7 @@ function finishWorkout() {
       ${prs.length ? `<div class="row"><span class="pill pr">Record</span><span class="small">${prs.map((id) => esc(exById(id).name)).join(', ')}</span></div>` : ''}</div>
       <button class="btn filled block" data-a="closeSheet">OK</button>`,
   });
-  haptic();
+  haptic(); sfx('fin');
   if (prs.length || weekDone) setTimeout(celebrate, 280);
 }
 
@@ -1565,6 +1581,9 @@ function settingsSheet() {
       <div class="section"><div class="section-h">Séance</div><div class="form-group">
         <div class="fr"><label for="s-rest">Repos par défaut</label><select id="s-rest" data-change="setting" data-k="rest" style="width:auto;background:transparent">${[45, 60, 90, 120, 150, 180, 240].map((v) => `<option value="${v}" ${S.settings.rest === v ? 'selected' : ''}>${fmtRest(v)}</option>`).join('')}</select></div>
         <div class="fr"><label for="s-bar">Barre</label><select id="s-bar" data-change="setting" data-k="bar" style="width:auto;background:transparent">${[20, 15, 10].map((v) => `<option value="${v}" ${S.settings.bar === v ? 'selected' : ''}>${v} kg</option>`).join('')}</select></div></div></div>
+      <div class="section"><div class="section-h">Sons</div><div class="form-group">
+        <div class="fr"><label for="s-snd">Petits sons</label><input type="checkbox" class="switch" id="s-snd" data-change="soundsToggle" ${S.settings.sounds !== false ? 'checked' : ''}></div></div>
+        <div class="section-f">Un son doux à chaque série validée et à la fin de la séance. Coupé si l’iPhone est en mode silencieux.</div></div>
       <div class="section"><div class="section-h">Notifications</div><div class="form-group">
         <div class="fr"><label for="s-push">Notifier la fin du repos</label><input type="checkbox" class="switch" id="s-push" data-change="pushToggle" ${pushOn() ? 'checked' : ''}></div></div>
         ${pushOn() ? `<div class="group" style="margin-top:8px">${cell({ a: 'pushTest', t: '<span style="color:var(--blue)">Tester (notif dans 5 s)</span>', chev: false })}</div>` : ''}
@@ -1722,7 +1741,7 @@ const A = {
     if (s.reps === '') s.reps = prev ? String(prev.reps) : j > 0 && e.sets[j - 1].reps !== '' ? e.sets[j - 1].reps : (e.repsT || '');
     if (!(num(s.reps) > 0)) { s.reps = ''; toast('Indique le nombre de répétitions'); const i = $(`#ls-${el.dataset.e}-${j}-reps`); if (i) i.focus(); return; }
     if (s.kg === '') s.kg = '0';
-    s.done = true; haptic();
+    s.done = true; haptic(); sfx('set');
     // Record battu pendant la séance ?
     if (!e.prShown && num(s.kg) > 0) {
       const h = exerciseHistory(e.exId), best = h.length ? Math.max(...h.map((x) => x.best)) : 0;
@@ -1755,7 +1774,7 @@ const A = {
       if (!(num(s.reps) > 0)) { s.reps = ''; save(); renderLive(); toast(`Indique les reps de ${exById(e.exId).name}`); const f = $(`#ls-${i}-${k}-reps`); if (f) f.focus(); return; }
       if (s.kg === '') s.kg = '0';
     }
-    c.forEach((i) => { const s = L.exercises[i].sets[k]; if (s) s.done = true; }); haptic();
+    c.forEach((i) => { const s = L.exercises[i].sets[k]; if (s) s.done = true; }); haptic(); sfx('set');
     const e = L.exercises[c[c.length - 1]];
     L.restTotal = e.rest; L.restEnd = Date.now() + e.rest * 1000; L.restPause = null;
     const allDone = c.length > 1 && c.every((i) => L.exercises[i].sets.every((st) => st.done));
@@ -1913,6 +1932,7 @@ const CH = {
     else { if (S.pushSub) pushPost('/cancel', { endpoint: S.pushSub.endpoint }).catch(() => {}); S.settings.push = false; save(); }
     if (sheets.length) paintSheet();
   },
+  soundsToggle(el) { S.settings.sounds = el.checked; save(); if (el.checked) sfx('set'); },
   iosTimer(el) { S.settings.iosTimer = el.checked; save(); if (el.checked) toast('Pense à créer le raccourci « HusoFit Repos »'); },
   plateBar(el) { const c = topSheet(); c.bar = Number(el.value); $('#plRes', c.el).innerHTML = c.result(); },
   dayWd(el) { const c = topSheet(); const v = Number(el.value); c.dy.weekday = v || undefined; save(); },
