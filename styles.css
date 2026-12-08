@@ -1623,3 +1623,8 @@ body::before { z-index: 46; }
 .train-h .wk-chip svg { width: 20px; height: 20px; }
 .train-h .wk-chip .wk-sep { height: 17px; }
 .train-h .wk-chip.full { background: color-mix(in srgb, var(--green) 20%, var(--glass-bg)); }
+/* abdos : la case se replie avec la même animation que les autres exercices (fondu + coche qui rebondit) */
+.abs-folded.shrink > .exc.folded > * { animation: hf-fade .4s ease both; }
+.abs-folded.shrink .fok { animation: hf-pop .5s cubic-bezier(.34,1.56,.64,1) .12s both; }
+.abs-group.grow:not(.abs-folded) > * { animation: hf-fade .35s ease both; }
+@media (prefers-reduced-motion: reduce) { .abs-folded .exc > *, .abs-folded .fok, .abs-group > * { animation: none !important; } }
