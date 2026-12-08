@@ -1639,9 +1639,3 @@ body::before { z-index: 46; }
 .sheet { animation: up-bounce .55s cubic-bezier(.25,.8,.35,1) !important; }
 .sheet.noanim { animation: none !important; }
 .sheet-wrap.closing .sheet { animation: sheet-down .26s cubic-bezier(.5,0,.75,0) both !important; }
-
-/* 6 — en changeant d'onglet, les cartes arrivent l'une après l'autre */
-@keyframes casc-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-#main.casc { animation: none !important; }
-#main.casc .ci { animation: casc-in .42s cubic-bezier(.32,.72,0,1) backwards; animation-delay: calc(var(--i) * 45ms); }
-@media (prefers-reduced-motion: reduce) { #main.casc .ci { animation: none !important; } }
