@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v173';
+const APP_VERSION = 'husofit-v174';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 // Écran de mise à jour : le logo fait des demi-tours pendant le rechargement
 function showUpdating() {
@@ -604,7 +604,7 @@ views.train = () => {
     if (!hold) ui.wkF = f;
     wk = `<span class="wk-chip ring${shown <= 0 ? ' zero' : ''}${f >= 1 && !hold ? ' full' : ''}${f0 !== shown ? ' grow' : ''}" role="img" aria-label="${n} séances sur ${t} cette semaine" data-f="${f}" data-n="${n}" style="--f0:${(f0 * 100).toFixed(1)};--f:${(shown * 100).toFixed(1)}"><svg viewBox="0 0 20 20" aria-hidden="true"><circle class="bg" cx="10" cy="10" r="8" pathLength="100"/><circle class="fg" cx="10" cy="10" r="8" pathLength="100"/></svg><b class="wn">${hold ? Math.round(ui.wkF * t) : n}</b></span>`;
   }
-  return `<header class="large train-h"><h1>${LOGO_D ? `<svg class="h-logo" viewBox="0 0 2276 2232" aria-hidden="true"><path d="${LOGO_D}"/></svg>` : ''}Entraînement</h1><div class="row" style="gap:10px">${wk}${headLive()}<button class="icon-btn" data-a="settings" aria-label="Réglages">${ICON.gear}</button></div></header>
+  return `<header class="large train-h"><h1>Entraînement</h1><div class="row" style="gap:10px">${wk}${headLive()}<button class="icon-btn" data-a="settings" aria-label="Réglages">${ICON.gear}</button></div></header>
     ${prog ? `<div class="section prog-sec"><div class="day-pills fill">${days}</div></div>` : '<div class="card"><h2>Aucun programme</h2><p class="muted small" style="margin:0">Touche ••• en haut pour créer un programme ou lancer une séance libre.</p></div>'}`;
 };
 
@@ -2027,19 +2027,6 @@ function fixViewportGap() {
 }
 window.addEventListener('orientationchange', () => setTimeout(fixViewportGap, 300));
 
-// Lancement : le logo du démarrage file vers la place du titre (calculée ici, à la bonne taille)
-const LOGO_D = (() => { try { return document.querySelector('#intro path').getAttribute('d'); } catch (e) { return ''; } })();
-function introTarget() {
-  const svg = document.querySelector('#intro svg'), h = $('.train-h .h-logo');
-  if (!svg) return;
-  if (!h || !h.getClientRects().length || ui.tab !== 'train' || S.live) { document.documentElement.classList.add('intro-plain'); return; }
-  const r = h.getBoundingClientRect(), w = parseFloat(getComputedStyle(svg).width) || 1, size = r.width;
-  const st = svg.style;
-  st.setProperty('--ts', (size / w).toFixed(4));
-  st.setProperty('--tx', (r.left + size / 2 - innerWidth / 2).toFixed(1) + 'px');
-  st.setProperty('--ty', (r.top + r.height / 2 - innerHeight / 2).toFixed(1) + 'px');
-}
-
 async function boot() {
   fixViewportGap();
   await Store.open();
@@ -2049,7 +2036,7 @@ async function boot() {
   const msg = syncCoach();
   save();
   initTabbar();
-  applyTheme(); render(); placeTabInd(false); introTarget();
+  applyTheme(); render(); placeTabInd(false);
   if (msg && saved) toast(msg);
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* rien */ }
   try { if ('serviceWorker' in navigator && location.protocol === 'https:' && document.documentElement.classList.contains('pwa')) navigator.serviceWorker.register('sw.js'); } catch (e) { /* rien */ }

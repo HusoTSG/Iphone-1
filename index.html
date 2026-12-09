@@ -27,29 +27,28 @@
 <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash/750x1334.jpg">
 <link rel="stylesheet" href="styles.css">
 <style>
-/* Animation de lancement : le logo apparaît au centre, puis glisse se poser devant le titre (comme l app Claude) */
-#intro { position: fixed; inset: 0; z-index: 1000; pointer-events: none; overflow: hidden; }
-#intro::before { content: ""; position: absolute; inset: 0; background: #1e1e1e; animation: intro-bg .4s ease .5s forwards; }
+/* Animation de lancement : le logo recule, puis l'accueil monte du bas comme une feuille et le pousse en profondeur */
+#intro { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: #1e1e1e; transform-origin: 50% 40%;
+  animation: intro-back .6s cubic-bezier(.32,.72,0,1) .5s forwards; }
 /* Pause de 0,2 s au départ : le temps que l écran de démarrage d iOS finisse son fondu (sinon on voit 2 logos) */
-#intro svg { position: absolute; left: 50%; top: 50%; display: block; width: 161.6vmin; height: auto; aspect-ratio: 2276 / 2232; will-change: transform, opacity;
-  transform: translate(-50%,-50%) scale(0.25); animation: intro-fly .7s cubic-bezier(.65,0,.25,1) .3s both, intro-out .12s linear 1s forwards; }
-#intro path { animation: intro-ink .4s ease .5s forwards; }
-@keyframes intro-fly { to { transform: translate(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, 0px))) scale(var(--ts, .25)); } }
-@keyframes intro-out { to { opacity: 0; } }
-@keyframes intro-ink { to { fill: var(--label, #fff); } }
-@keyframes intro-bg { to { opacity: 0; } }
-html.boot .train-h .h-logo { animation: intro-logo .01s linear 1s both; }
-@keyframes intro-logo { from { opacity: 0; } }
-html.intro-plain #intro svg { animation: intro-out .35s ease .5s forwards; }
-html.intro-plain .train-h .h-logo { animation: none; }
-@media (prefers-reduced-motion: reduce) { #intro { animation: intro-bg .3s ease .35s forwards !important; } #intro svg, #intro::before, #intro path, html.boot .train-h .h-logo { animation: none !important; } }
+#intro svg { position: absolute; left: 50%; top: 50%; display: block; width: 161.6vmin; height: auto; aspect-ratio: 2276 / 2232; will-change: transform;
+  transform: translate(-50%,-50%) scale(0.25); animation: intro-c .5s cubic-bezier(.4,0,.2,1) .2s both; }
+@keyframes intro-c { to { transform: translate(-50%,-50%) scale(0.215) rotate(-8deg); } }
+@keyframes intro-back { to { transform: scale(.86); opacity: .25; border-radius: 34px; } }
+#bootsheet { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: var(--bg); border-radius: 30px 30px 0 0; }
+html.boot body > :not(#intro):not(script) { animation: boot-up .6s cubic-bezier(.32,.72,0,1) .6s both; }
+html.boot body::before, html.boot #topbar { display: none; }
+@keyframes boot-up { from { transform: translateY(100vh); } }
+@media (prefers-reduced-motion: reduce) { #intro { animation: intro-fade .3s ease .35s forwards !important; } #intro svg, html.boot body > * { animation: none !important; } #bootsheet { display: none; } }
+@keyframes intro-fade { to { opacity: 0; } }
 </style>
 
 </head>
 <body>
 <div id="topbar" aria-hidden="true"></div>
 <div id="intro" aria-hidden="true"><svg viewBox="0 0 2276 2232" aria-hidden="true"><path fill="#fff" d="M1457 6 1484 7 1501 12 1515 18 1531 29 1551 53 1560 75 1563 99 1557 130 1542 168 1325 596 1175 884 1066 1086 969 1272 834 1540 720 1772 701 1794 689 1801 671 1809 641 1811 627 1809 608 1802 594 1794 574 1773 563 1751 559 1725 560 1714 566 1690 614 1572 624 1540 628 1519 627 1500 619 1474 607 1453 589 1435 565 1417 527 1398 497 1389 436 1377 387 1373 130 1370 98 1368 75 1364 52 1352 34 1338 24 1326 13 1306 7 1291 5 1277 6 1259 11 1241 30 1212 46 1197 67 1185 94 1178 288 1183 363 1182 462 1176 522 1167 557 1159 621 1140 685 1112 737 1081 796 1037 822 1013 871 962 913 905 959 833 1022 723 1089 600 1283 221 1344 107 1376 54 1394 33 1413 20 1437 9Z M1643 753 1659 752 1679 755 1701 762 1716 771 1726 780 1738 795 1747 815 1751 829 1751 857 1743 887 1680 1039 1675 1062 1673 1077 1676 1095 1685 1112 1696 1124 1715 1137 1736 1145 1775 1153 1807 1157 1945 1158 2025 1155 2174 1154 2204 1159 2217 1164 2238 1178 2253 1196 2263 1213 2269 1235 2271 1251 2268 1269 2261 1286 2249 1305 2232 1322 2206 1337 2183 1343 1915 1344 1832 1340 1764 1346 1722 1353 1656 1370 1633 1379 1584 1402 1531 1436 1502 1459 1472 1488 1451 1511 1402 1576 1362 1640 1227 1896 1109 2130 1077 2188 1066 2200 1053 2210 1040 2217 1019 2224 998 2227 978 2226 962 2223 943 2216 928 2208 908 2187 897 2168 891 2143 891 2122 898 2095 921 2041 1011 1861 1301 1305 1388 1134 1442 1034 1500 932 1570 799 1578 788 1591 775 1609 763 1627 756Z"/></svg></div>
-<script>setTimeout(function(){var e=document.getElementById("intro");if(e)e.remove();document.documentElement.classList.remove("boot","intro-plain");},1500);</script>
+<div id="bootsheet" aria-hidden="true"></div>
+<script>setTimeout(function(){["intro","bootsheet"].forEach(function(i){var e=document.getElementById(i);if(e)e.remove();});document.documentElement.classList.remove("boot");},1300);</script>
 <div class="ambient" aria-hidden="true"></div>
 <main id="main" aria-live="polite"></main>
 <div class="tabbar"><nav aria-label="Navigation principale">
