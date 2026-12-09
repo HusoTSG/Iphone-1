@@ -1633,10 +1633,3 @@ body::before { z-index: 46; }
 .train-h .wk-chip.ring { width: 44px; padding: 0; gap: 0; justify-content: center; position: relative; }
 .train-h .wk-chip.ring svg { position: absolute; left: 6px; top: 6px; width: 32px; height: 32px; }
 .train-h .wk-chip.ring b { font-size: 14px; font-weight: 700; }
-
-/* Fond flouté et reculé sous les feuilles */
-.sheet-wrap { -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
-#main, #live { transition: transform .42s var(--spring), border-radius .42s var(--spring); }
-html.sheet-on #main, html.sheet-on #live { transform: scale(.94); border-radius: 22px; }
-html.sheet-on #live { transform-origin: 50% 45%; overflow: hidden; }
-@media (prefers-reduced-motion: reduce) { html.sheet-on #main, html.sheet-on #live { transform: none; } }

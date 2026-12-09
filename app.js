@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v175';
+const APP_VERSION = 'husofit-v176';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 // Écran de mise à jour : le logo fait des demi-tours pendant le rechargement
 function showUpdating() {
@@ -512,13 +512,7 @@ const topSheet = () => sheets[sheets.length - 1];
 function openSheet(ctrl) {
   const w = document.createElement('div'); w.className = 'sheet-wrap';
   w.addEventListener('click', (e) => { if (e.target === w) closeSheet(); });
-  ctrl.el = w; sheets.push(ctrl); $('#sheets').appendChild(w); paintSheet(ctrl); sheetBack(); return ctrl;
-}
-// Écran derrière les feuilles : flouté et légèrement reculé
-function sheetBack() {
-  const on = sheets.length > 0, m = $('#main');
-  if (on && m) m.style.transformOrigin = `50% ${scrollY + innerHeight * 0.45}px`;
-  document.documentElement.classList.toggle('sheet-on', on);
+  ctrl.el = w; sheets.push(ctrl); $('#sheets').appendChild(w); paintSheet(ctrl); return ctrl;
 }
 function paintSheet(ctrl = topSheet()) {
   if (!ctrl) return;
@@ -532,7 +526,6 @@ function closeSheet(instant = false) {
   const c = sheets.pop(); if (!c) return;
   if (reduceMotion() || instant === true) c.el.remove();
   else { c.el.classList.add('closing'); c.el.style.pointerEvents = 'none'; setTimeout(() => c.el.remove(), 260); }
-  sheetBack();
   if (c.onClose) c.onClose();
 }
 function closeAllSheets() { while (sheets.length) closeSheet(); }
