@@ -1628,3 +1628,10 @@ body::before { z-index: 46; }
 .abs-folded.shrink .fok { animation: hf-pop .5s cubic-bezier(.34,1.56,.64,1) .12s both; }
 .abs-group.grow:not(.abs-folded) > * { animation: hf-fade .35s ease both; }
 @media (prefers-reduced-motion: reduce) { .abs-folded .exc > *, .abs-folded .fok, .abs-group > * { animation: none !important; } }
+
+/* Logo devant le titre de l'accueil + pastille de la semaine en simple anneau */
+.train-h h1 { display: flex; align-items: center; gap: 7px; }
+.train-h .h-logo { width: .78em; height: auto; flex: none; fill: currentColor; }
+.train-h .wk-chip.ring { width: 44px; padding: 0; gap: 0; justify-content: center; position: relative; }
+.train-h .wk-chip.ring svg { position: absolute; left: 6px; top: 6px; width: 32px; height: 32px; }
+.train-h .wk-chip.ring b { font-size: 14px; font-weight: 700; }
