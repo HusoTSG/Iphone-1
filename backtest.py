@@ -12,6 +12,7 @@ On compare avec « acheter et ne plus toucher » (buy & hold).
 """
 
 import json
+import sys
 import urllib.request
 
 import matplotlib
@@ -20,8 +21,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
-TICKER = "SPY"
-START = "2005-01-01"
+TICKER = sys.argv[1] if len(sys.argv) > 1 else "SPY"  # ex. : python3 backtest.py BTC-USD
+START = sys.argv[2] if len(sys.argv) > 2 else "2005-01-01"
 SMA_DAYS = 200
 COST = 0.001  # 0,1 % par transaction
 CAPITAL = 10_000
@@ -88,8 +89,9 @@ def main():
     ax2.grid(alpha=0.3)
 
     fig.tight_layout()
-    fig.savefig("backtest.png", dpi=150)
-    print("\nGraphique enregistré : backtest.png")
+    out = f"backtest_{TICKER}.png"
+    fig.savefig(out, dpi=150)
+    print(f"\nGraphique enregistré : {out}")
 
 
 if __name__ == "__main__":
