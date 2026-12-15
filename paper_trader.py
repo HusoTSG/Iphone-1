@@ -1,5 +1,5 @@
 """
-Portefeuille fictif (« paper trading ») : le bot SMA200 sur le Bitcoin, avec de l'argent pour de faux.
+Portefeuille fictif (« paper trading ») : le bot SMA200 sur le Bitcoin, avec 500 € pour de faux.
 
 À chaque lancement, le bot rattrape tous les jours terminés depuis son dernier passage,
 un par un, exactement comme s'il avait tourné chaque soir :
@@ -23,12 +23,12 @@ import pandas as pd
 
 from backtest import COST, SMA_DAYS, download
 
-TICKER = "BTC-USD"
-CAPITAL = 10_000.0
+TICKER = "BTC-EUR"  # prix du Bitcoin en euros
+CAPITAL = 500.0  # euros fictifs
 DIR = Path(__file__).parent / "paper"
 STATE = DIR / "portefeuille.json"
 JOURNAL = DIR / "journal.csv"
-FIELDS = ["date", "prix", "moyenne_200j", "signal", "action", "dollars", "bitcoin",
+FIELDS = ["date", "prix", "moyenne_200j", "signal", "action", "euros", "bitcoin",
           "valeur_bot", "valeur_sans_rien_toucher"]
 
 
@@ -39,7 +39,7 @@ def load_state(first_day: pd.Timestamp, first_price: float) -> dict:
         "debut": first_day.strftime("%Y-%m-%d"),
         "prix_au_debut": first_price,
         "capital_de_depart": CAPITAL,
-        "dollars": CAPITAL,
+        "euros": CAPITAL,
         "bitcoin": 0.0,
         "dernier_jour_traite": None,
     }
@@ -66,23 +66,23 @@ def main():
             signal = "au-dessus" if price > avg else "en dessous"
             action = "rien"
             if signal == "au-dessus" and state["bitcoin"] == 0:
-                state["bitcoin"] = state["dollars"] * (1 - COST) / price
-                state["dollars"] = 0.0
+                state["bitcoin"] = state["euros"] * (1 - COST) / price
+                state["euros"] = 0.0
                 action = "ACHAT"
             elif signal == "en dessous" and state["bitcoin"] > 0:
-                state["dollars"] = state["bitcoin"] * price * (1 - COST)
+                state["euros"] = state["bitcoin"] * price * (1 - COST)
                 state["bitcoin"] = 0.0
                 action = "VENTE"
-            value = state["dollars"] + state["bitcoin"] * price
+            value = state["euros"] + state["bitcoin"] * price
             hold = CAPITAL * price / state["prix_au_debut"]
             w.writerow({
                 "date": day.strftime("%Y-%m-%d"), "prix": round(price, 2),
                 "moyenne_200j": round(avg, 2), "signal": signal, "action": action,
-                "dollars": round(state["dollars"], 2), "bitcoin": round(state["bitcoin"], 6),
+                "euros": round(state["euros"], 2), "bitcoin": round(state["bitcoin"], 6),
                 "valeur_bot": round(value, 2), "valeur_sans_rien_toucher": round(hold, 2),
             })
             state["dernier_jour_traite"] = day.strftime("%Y-%m-%d")
-            print(f"{day:%d/%m/%Y}  prix {price:>10,.0f} $  moyenne 200j {avg:>10,.0f} $  "
+            print(f"{day:%d/%m/%Y}  prix {price:>10,.0f} €  moyenne 200j {avg:>10,.0f} €  "
                   f"-> {signal:<10}  action : {action}")
 
     STATE.write_text(json.dumps(state, indent=2, ensure_ascii=False) + "\n")
@@ -90,12 +90,12 @@ def main():
     if not len(days):
         print("Rien de nouveau : aucune journée terminée depuis le dernier passage.")
     price = float(prices.iloc[-1])
-    value = state["dollars"] + state["bitcoin"] * price
+    value = state["euros"] + state["bitcoin"] * price
     hold = CAPITAL * price / state["prix_au_debut"]
-    print(f"\nPortefeuille fictif (départ le {state['debut']} avec {CAPITAL:,.0f} $)")
-    print(f"  En poche : {state['dollars']:,.2f} $  +  {state['bitcoin']:.6f} BTC")
-    print(f"  Valeur du bot              : {value:,.2f} $  ({value / CAPITAL - 1:+.1%})")
-    print(f"  Si on n'avait rien touché  : {hold:,.2f} $  ({hold / CAPITAL - 1:+.1%})")
+    print(f"\nPortefeuille fictif (départ le {state['debut']} avec {CAPITAL:,.0f} €)")
+    print(f"  En poche : {state['euros']:,.2f} €  +  {state['bitcoin']:.6f} BTC")
+    print(f"  Valeur du bot              : {value:,.2f} €  ({value / CAPITAL - 1:+.1%})")
+    print(f"  Si on n'avait rien touché  : {hold:,.2f} €  ({hold / CAPITAL - 1:+.1%})")
 
 
 if __name__ == "__main__":
