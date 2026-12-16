@@ -1060,11 +1060,11 @@ button.ex-row { width: 100%; text-align: left; font: inherit; color: inherit; cu
 
 /* ===== Style « Claude + bleu » : gris plat, sans contours, très épuré ===== */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --bg: #1e1e1e; --card: #262626; --fill: rgba(255,255,255,.07); --sep: rgba(255,255,255,.06);
-    --glass-bg: #2a2a2a; --glass-solid: #2a2a2a; --glass-edge: transparent; --glass-hi: transparent; --glass-sel: #2e2e2e; --bar: #1e1e1e; }
+  :root:not([data-theme="light"]) { --bg: #000000; --card: #262626; --fill: rgba(255,255,255,.07); --sep: rgba(255,255,255,.06);
+    --glass-bg: #2a2a2a; --glass-solid: #2a2a2a; --glass-edge: transparent; --glass-hi: transparent; --glass-sel: #2e2e2e; --bar: #000000; }
 }
-:root[data-theme="dark"] { --bg: #1e1e1e; --card: #262626; --fill: rgba(255,255,255,.07); --sep: rgba(255,255,255,.06);
-  --glass-bg: #2a2a2a; --glass-solid: #2a2a2a; --glass-edge: transparent; --glass-hi: transparent; --glass-sel: #2e2e2e; --bar: #1e1e1e; }
+:root[data-theme="dark"] { --bg: #000000; --card: #262626; --fill: rgba(255,255,255,.07); --sep: rgba(255,255,255,.06);
+  --glass-bg: #2a2a2a; --glass-solid: #2a2a2a; --glass-edge: transparent; --glass-hi: transparent; --glass-sel: #2e2e2e; --bar: #000000; }
 @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --bg: #f4f4f4; --card: #ffffff; --glass-bg: #ebebeb; --glass-solid: #ffffff; --glass-edge: transparent; --glass-hi: transparent; --glass-sel: #e4e4e4; } }
 :root[data-theme="light"] { --bg: #f4f4f4; --card: #ffffff; --glass-bg: #ebebeb; --glass-solid: #ffffff; --glass-edge: transparent; --glass-hi: transparent; --glass-sel: #e4e4e4; }
 /* surfaces sans contour ni ombre */
@@ -1507,7 +1507,7 @@ body::before { z-index: 46; }
 /* Chargement / mise à jour : le logo fait des demi-tours */
 .logo-spin { display: inline-block; width: 44px; height: 44px; background: currentColor; -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; animation: logoSpin 1.2s cubic-bezier(.5,1.6,.45,1) infinite; }
 @keyframes logoSpin { 0% { transform: rotate(0); } 60%, 100% { transform: rotate(180deg); } }
-#upd { position: fixed; inset: 0; z-index: 1001; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--bg, #1e1e1e); color: var(--label, #fff); font-size: 15px; font-weight: 600; animation: updIn .25s ease both; }
+#upd { position: fixed; inset: 0; z-index: 1001; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--bg, #000); color: var(--label, #fff); font-size: 15px; font-weight: 600; animation: updIn .25s ease both; }
 #upd span { color: var(--label-2); font-weight: 500; }
 @keyframes updIn { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .logo-lock i, .logo-spin { animation: none !important; } }
