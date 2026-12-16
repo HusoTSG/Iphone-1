@@ -1636,3 +1636,11 @@ body::before { z-index: 46; }
 
 /* Cases presque noires + liseré fin (mode sombre) */
 .exc, .day-row:not(.done):not(.next):not(.lvc) { box-shadow: inset 0 0 0 .5px var(--hair, transparent) !important; }
+
+/* Arrondis façon Apple (coins continus) */
+body:not(#z) .exc, body:not(#z) .exc.folded, body:not(#z) .day-row { border-radius: 22px !important; }
+body:not(#z) .uf, body:not(#z) .ex-ic { border-radius: 13px !important; }
+@supports (corner-shape: squircle) {
+  body:not(#z) .exc, body:not(#z) .exc.folded, body:not(#z) .day-row { border-radius: 30px !important; corner-shape: squircle; }
+  body:not(#z) .uf, body:not(#z) .ex-ic { border-radius: 18px !important; corner-shape: squircle; }
+}
