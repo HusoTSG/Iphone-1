@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v181';
+const APP_VERSION = 'husofit-v182';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 // Écran de mise à jour : le logo fait des demi-tours pendant le rechargement
 function showUpdating() {
@@ -1680,7 +1680,7 @@ function applyTheme() {
   const t = S.settings.theme;
   if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t);
   const dark = t === 'dark' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
-  const m = $('meta[name="theme-color"]'); if (m) m.setAttribute('content', dark ? '#000000' : '#f2f2f2');
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.removeAttribute('media'); m.setAttribute('content', dark ? '#000000' : '#f2f2f2'); });
   const ac = ACCENTS.find((a) => a.id === (S.settings.accent || 'blue')) || ACCENTS[0];
   if (ac.id !== 'blue') document.documentElement.style.setProperty('--blue', dark ? ac.dark : ac.light);
   else document.documentElement.style.removeProperty('--blue');
