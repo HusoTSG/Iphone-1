@@ -31,6 +31,45 @@
   // ---------- Données ----------
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
+  // Catalogue Horace : photos officielles (fond blanc) et lien vers la page du produit.
+  const HIMG = (f) => `https://horace.com/cdn-cgi/image/fit=contain,width=360,format=auto,dpr=2/media/catalog/product/${f}`;
+  const HPAGE = (slug) => `https://horace.com/fr/product/${slug}`;
+  const HORACE = [
+    ['Shampoing cheveux normaux à gras', 'Cheveux', 's/h/shp_cheveux_gras_600x800.png', 'shampoing-cheveux-normaux-a-gras'],
+    ['Après-shampoing cheveux normaux à gras', 'Cheveux', 'a/p/ap_shp_gras_600x800.png', 'apres-shampoing-cheveux-normaux-a-gras'],
+    ['Nettoyant visage purifiant', 'Visage', 'n/e/nettoyant_visage_600x800.png', 'nettoyant-purifiant-visage'],
+    ['Lotion tonique', 'Visage', 'l/o/lotion_tonique_600x800.png', 'lotion-tonique'],
+    ['Sérum acide salicylique', 'Visage', 's/e/se_rum_acide_salicylique_niacinamide_600x800.png', 'serum-acide-salicylique-niacinamide'],
+    ['Sérum bonne mine (vitamine C)', 'Visage', 's/e/se_rum_vitamine_c_acide_glycolique_600x800.png', 'serum-vitamine-acide-glycolique'],
+    ['Crème contour des yeux', 'Visage', '1/_/1_600x800_nm_cdy.jpg', 'hydratant-contour-des-yeux'],
+    ['Crème hydratante SPF 30', 'Visage', 'h/y/hydratant_visage_matifiant_spf30_600x800.png', 'hydratant-visage-matifiant-spf'],
+    ['Crème hydratante matifiante', 'Visage', 'h/y/hydratant_visage_matifiant_600x800.png', 'hydratant-visage-matifiant'],
+    ['Masque purifiant visage', 'Visage', 'm/a/masque_purifiant_visage_600x800.png', 'masque-visage-purifiant'],
+    ['Gommage visage doux', 'Visage', 'g/o/gommage_visage_doux_600x800.png', 'exfoliant-visage']
+  ];
+
+  function horaceProducts(stockId) {
+    return HORACE.map(([name, cat, img, slug]) => ({
+      id: uid(), name, cat, stockId, level: 3, inList: false, where: 'Horace', link: HPAGE(slug), price: '',
+      barcode: '', photo: HIMG(img), createdAt: Date.now(), boughtAt: 0
+    }));
+  }
+
+  // Ajoute les produits Horace qui ne sont pas encore dans l'appli.
+  function addHorace() {
+    let st = db.stocks.find((s) => s.name.trim().toLowerCase() === 'horace');
+    if (!st) { st = { id: uid(), name: 'Horace' }; db.stocks.unshift(st); }
+    const have = new Set(db.products.filter((p) => p.stockId === st.id).map((p) => p.name.toLowerCase()));
+    const add = horaceProducts(st.id).filter((p) => !have.has(p.name.toLowerCase()));
+    db.products = db.products.concat(add);
+    save();
+    ui.filter = st.id;
+    ui.view = 'stock';
+    ui.sheets = [];
+    render();
+    toast(add.length ? `${add.length} produits Horace ajoutés` : 'Tes produits Horace sont déjà là');
+  }
+
   function seed() {
     const s = { horace: uid(), rasage: uid(), sdb: uid() };
     const p = (name, stockId, level, where) => ({
@@ -45,9 +84,7 @@
         { id: s.sdb, name: 'Salle de bain' }
       ],
       products: [
-        p('Gel douche', s.horace, 3, 'Site Horace'),
-        p('Shampoing', s.horace, 1, 'Site Horace'),
-        p('Déodorant', s.horace, 2, 'Site Horace'),
+        ...horaceProducts(s.horace),
         p('Lames de rasoir', s.rasage, 0, ''),
         p('Dentifrice', s.sdb, 1, ''),
         p('Têtes de brosse à dents', s.sdb, 3, '')
@@ -237,7 +274,10 @@
     return I.bottle;
   }
   function avatar(p, big) {
-    if (p.photo) return `<div class="avatar"><img src="${p.photo}" alt=""></div>`;
+    if (p.photo) {
+      const remote = /^https?:/.test(p.photo);
+      return `<div class="avatar${remote ? ' pack' : ''}" style="color:${inkFor(p)}">${remote ? iconFor(p.name) : ''}<img src="${esc(p.photo)}" alt="" onerror="this.remove()"></div>`;
+    }
     return `<div class="avatar" style="color:${inkFor(p)}">${iconFor(p.name)}</div>`;
   }
   function fmtDate(t) {
@@ -399,7 +439,7 @@
     const low = isLow(p);
     return `<button class="row" data-action="open" data-id="${p.id}">
       ${avatar(p)}
-      <span class="text"><span class="name">${esc(p.name)}</span><span class="meta">${esc(stockName(p.stockId))}</span></span>
+      <span class="text"><span class="name">${esc(p.name)}</span><span class="meta">${esc([stockName(p.stockId), p.cat].filter(Boolean).join(' · '))}</span></span>
       ${low ? '<span class="bang" aria-label="Stock bas">!</span>' : ''}
       <span class="pill-val${low ? ' low' : ''}">${LEVEL_PCT[p.level]}</span>
     </button>`;
@@ -410,6 +450,7 @@
       <div class="title-block" style="padding-top:40px"><h1>Bienvenue 👋</h1>
         <span class="subtitle">Ton appli pour suivre tes produits : Horace, rasage, salle de bain… et savoir quoi racheter.</span></div>
       <div class="menu" style="padding-top:28px">
+        <button class="info-row" data-action="horace"><span class="k" style="color:var(--ink);font-weight:600">Ajouter mes produits Horace</span><span class="v">11 produits</span></button>
         <button class="info-row" data-action="examples"><span class="k" style="color:var(--ink);font-weight:600">Commencer avec des exemples</span><span class="v">Horace, rasage…</span></button>
         <button class="info-row" data-action="new-stock"><span class="k" style="color:var(--ink);font-weight:600">Partir de zéro</span><span class="v">Créer un stock</span></button>
       </div>
@@ -501,7 +542,7 @@
         <button class="icon-btn" data-action="edit" data-id="${p.id}" aria-label="Modifier">${I.edit}</button>
         <button class="icon-btn" data-action="close" aria-label="Fermer">${I.close}</button>
       </div>
-      <div class="title-block"><h1>${esc(p.name)}</h1><span class="subtitle">${esc(stockName(p.stockId))}</span></div>
+      <div class="title-block"><h1>${esc(p.name)}</h1><span class="subtitle">${esc([stockName(p.stockId), p.cat].filter(Boolean).join(' · '))}</span></div>
       <button class="hero" data-action="photo-product" data-id="${p.id}" aria-label="Prendre une photo du produit">
         ${avatar(p, true)}
         <span class="hint-cam">${I.camera}${p.photo ? 'Changer' : 'Photo'}</span>
@@ -553,6 +594,8 @@
             <button type="button" class="chip add" data-action="new-stock" aria-label="Nouveau stock">+</button></div></div>
         <div class="field"><label>Il m'en reste…</label>
           <div class="levels">${LEVELS.map((l, i) => `<button type="button" class="level${d.level === i ? ' on' : ''}" data-action="draft-level" data-level="${i}">${l}</button>`).join('')}</div></div>
+        <div class="field"><label for="f-cat">Catégorie (facultatif)</label>
+          <input class="input" id="f-cat" name="cat" value="${esc(d.cat || '')}" placeholder="Ex. Visage, Cheveux…"></div>
         <div class="field"><label for="f-where">Où acheter</label>
           <input class="input" id="f-where" name="where" value="${esc(d.where)}" placeholder="Ex. Site Horace, Carrefour…"></div>
         <div class="field"><label for="f-link">Lien (facultatif)</label>
@@ -570,6 +613,7 @@
       <div class="topbar"><span></span><button class="icon-btn" data-action="close" aria-label="Fermer">${I.close}</button></div>
       <div class="title-block"><h1>Options</h1></div>
       <div class="menu">
+        <button class="info-row" data-action="horace"><span class="k" style="color:var(--ink);font-weight:500">Ajouter mes produits Horace</span><span class="v">Cheveux, visage</span></button>
         <button class="info-row" data-action="stocks"><span class="k" style="color:var(--ink);font-weight:500">Gérer mes stocks</span><span class="v">${db.stocks.length}</span></button>
         ${store.mode === 'cloud' ? '' : `<button class="info-row" data-action="export"><span class="k" style="color:var(--ink);font-weight:500">Sauvegarder mes données</span><span class="v">Fichier</span></button>
         <button class="info-row" data-action="import"><span class="k" style="color:var(--ink);font-weight:500">Restaurer une sauvegarde</span><span class="v">Fichier</span></button>`}
@@ -644,6 +688,7 @@
     if (!f || !draft) return;
     draft.name = f.name.value.trim();
     draft.where = f.where.value.trim();
+    draft.cat = f.cat.value.trim();
     draft.link = f.link.value.trim();
     draft.price = f.price.value.trim().replace('.', ',');
   }
@@ -751,6 +796,7 @@
       })(); break;
       case 'export': exportData(); break;
       case 'examples': loadExamples(); break;
+      case 'horace': addHorace(); break;
       case 'import': $('#import-input').value = ''; $('#import-input').click(); break;
       case 'reset': (async () => {
         if (await askConfirm('Tout effacer ?', 'Tes produits, stocks et historique seront supprimés.', 'Tout effacer')) {

@@ -1,5 +1,5 @@
 // Garde l'appli disponible hors ligne. Change VERSION à chaque mise à jour.
-const VERSION = 'stock-v2';
+const VERSION = 'stock-v3';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
