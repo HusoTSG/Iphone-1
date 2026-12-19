@@ -56,7 +56,24 @@
     };
   }
 
-  function load() {
+  const empty = () => ({ v: 1, stocks: [], products: [], history: [] });
+  let db = empty();
+
+  // ---------- Stockage ----------
+  // Deux modes : « local » (appli installée depuis un site : tout reste sur le téléphone)
+  // et « cloud » (ouverte dans Claude : synchronisée sur ton compte, photos en ligne).
+  const store = {
+    mode: 'local',
+    ready: false,      // des données ont été chargées
+    confirmed: false,  // le serveur a confirmé (on peut afficher « vide » sans se tromper)
+    slow: false,
+    cloud: null,       // { db, assets, base }
+    synced: { products: {}, stocks: {}, history: '[]' },
+    chains: {},
+    waitingRender: false
+  };
+
+  function loadLocal() {
     try {
       const raw = localStorage.getItem(KEY);
       if (raw) {
@@ -66,19 +83,131 @@
           return d;
         }
       }
-    } catch (e) { /* données illisibles : on repart de zéro */ }
-    return seed();
+    } catch (e) { /* données illisibles ou stockage indisponible */ }
+    return empty();
   }
 
-  let db = load();
+  function cloudWrite(path, op) {
+    const prev = store.chains[path] || Promise.resolve();
+    store.chains[path] = prev.then(op).catch((e) => {
+      if (e && e.code === 'quota_exceeded') toast('Mémoire pleine : supprime quelques produits ou photos');
+      else if (e && e.code === 'unavailable') toast('Connexion instable, réessaie dans un instant');
+      else console.warn('Écriture impossible', e);
+    });
+  }
+
+  function syncCloud() {
+    const { db: cdb, base } = store.cloud;
+    const pairs = [['products', db.products], ['stocks', db.stocks]];
+    for (const [coll, list] of pairs) {
+      const known = store.synced[coll];
+      const seen = {};
+      for (const item of list) {
+        const json = JSON.stringify(item);
+        seen[item.id] = json;
+        if (known[item.id] !== json) {
+          const { id, ...body } = item;
+          cloudWrite(`${base}/${coll}/${id}`, () => cdb.collection(`${base}/${coll}`).doc(id).set(JSON.parse(JSON.stringify(body))));
+        }
+      }
+      for (const id of Object.keys(known)) {
+        if (!(id in seen)) cloudWrite(`${base}/${coll}/${id}`, () => cdb.collection(`${base}/${coll}`).doc(id).delete());
+      }
+      store.synced[coll] = seen;
+    }
+    const h = JSON.stringify(db.history.slice(0, 200));
+    if (h !== store.synced.history) {
+      store.synced.history = h;
+      const items = JSON.parse(h);
+      cloudWrite(`${base}/meta/history`, () => cdb.collection(`${base}/meta`).doc('history').set({ items }));
+    }
+  }
+
   function save() {
+    if (store.mode === 'cloud') { syncCloud(); return; }
     try {
       localStorage.setItem(KEY, JSON.stringify(db));
     } catch (e) {
       toast('Mémoire pleine : retire quelques photos');
     }
   }
-  save();
+
+  async function savePhoto(dataUrl) {
+    if (store.mode !== 'cloud' || !store.cloud.assets) return dataUrl;
+    const bin = atob(dataUrl.split(',')[1]);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const res = await store.cloud.assets.upload(new Blob([bytes], { type: 'image/jpeg' }));
+    return res.url || ('/_blob/' + res.id);
+  }
+
+  function withTimeout(p, ms) {
+    return Promise.race([p, new Promise((r) => setTimeout(() => r(null), ms))]);
+  }
+
+  async function startCloud() {
+    const [cdb, user, assets] = await withTimeout(Promise.all([
+      window.claude.use('db'), window.claude.use('user'), window.claude.use('assets')
+    ]), 20000) || [];
+    const uidv = user ? await user.id() : null;
+    if (!cdb || !uidv) return false;
+
+    store.mode = 'cloud';
+    store.cloud = { db: cdb, assets, base: `data/users/${uidv}/lists` };
+    const base = store.cloud.base;
+    const got = { products: false, stocks: false };
+    const ok = { products: false, stocks: false };
+
+    const onList = (coll) => (snap) => {
+      const list = snap.docs.map((d) => ({ ...d.data(), id: d.id }));
+      db[coll] = list;
+      const m = {};
+      for (const it of list) m[it.id] = JSON.stringify(it);
+      store.synced[coll] = m;
+      got[coll] = true;
+      if (!snap.metadata.fromCache) ok[coll] = true;
+      store.ready = got.products && got.stocks;
+      store.confirmed = ok.products && ok.stocks;
+      refresh();
+    };
+    const onErr = () => { toast('Connexion perdue : rouvre l\'appli'); store.ready = true; store.confirmed = true; refresh(); };
+
+    cdb.collection(`${base}/products`).onSnapshot(onList('products'), onErr);
+    cdb.collection(`${base}/stocks`).onSnapshot(onList('stocks'), onErr);
+    cdb.collection(`${base}/meta`).doc('history').onSnapshot((snap) => {
+      const items = (snap.exists && Array.isArray(snap.data().items)) ? snap.data().items : [];
+      db.history = items.map((x) => ({ ...x }));
+      store.synced.history = JSON.stringify(db.history);
+      refresh();
+    }, () => {});
+    return true;
+  }
+
+  // Évite d'effacer ce que tu tapes dans un formulaire quand une mise à jour arrive.
+  function refresh() {
+    if (ui.sheets.some((s) => s.type === 'form')) { store.waitingRender = true; return; }
+    render();
+  }
+
+  async function startStore() {
+    if (window.claude && typeof window.claude.use === 'function') {
+      setTimeout(() => { if (!store.ready) { store.slow = true; render(); } }, 10000);
+      try { if (await startCloud()) return; } catch (e) { console.warn(e); }
+    }
+    store.mode = 'local';
+    db = loadLocal();
+    store.ready = true;
+    store.confirmed = true;
+    render();
+  }
+
+  function loadExamples() {
+    const d = seed();
+    db.stocks = db.stocks.concat(d.stocks);
+    db.products = db.products.concat(d.products);
+    save();
+    render();
+  }
 
   // ---------- État de l'interface ----------
   const ui = {
@@ -124,6 +253,33 @@
     toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
   }
 
+  // ---------- Boîtes de dialogue (remplacent prompt/confirm) ----------
+  function dialog({ title, message = '', input = null, buttons }) {
+    return new Promise((resolve) => {
+      const root = $('#dialog-root');
+      root.innerHTML = `<div class="dlg-back"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-t">
+        <h2 id="dlg-t">${esc(title)}</h2>
+        ${message ? `<p>${esc(message)}</p>` : ''}
+        ${input ? `<input class="input" id="dlg-in" value="${esc(input.value || '')}" placeholder="${esc(input.placeholder || '')}" autocomplete="off">` : ''}
+        <div class="dlg-btns">${buttons.map((b, i) => `<button class="dlg-btn ${b.style || ''}" data-i="${i}">${esc(b.label)}</button>`).join('')}</div>
+      </div></div>`;
+      const inp = $('#dlg-in');
+      if (inp) { inp.focus(); inp.select(); }
+      const done = (i) => {
+        const text = inp ? inp.value.trim() : '';
+        root.innerHTML = '';
+        resolve({ value: i == null ? null : buttons[i].value, text });
+      };
+      root.querySelectorAll('.dlg-btn').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); done(+b.dataset.i); }));
+      root.querySelector('.dlg-back').addEventListener('click', (e) => { if (e.target.classList.contains('dlg-back')) done(null); });
+      if (inp) inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { const k = buttons.findIndex((b) => b.value === 'ok'); done(k >= 0 ? k : null); } });
+    });
+  }
+  async function askConfirm(title, message, okLabel) {
+    const r = await dialog({ title, message, buttons: [{ label: 'Annuler', value: null, style: 'light' }, { label: okLabel, value: 'ok', style: 'danger' }] });
+    return r.value === 'ok';
+  }
+
   // ---------- Actions métier ----------
   function setLevel(p, level) {
     p.level = level;
@@ -152,11 +308,15 @@
     if (!items.length) { toast('Rien à commander pour le moment'); return; }
     const lines = items.map((p) => `• ${p.name}${p.where ? ' — ' + p.where : ''}${p.link ? ' (' + p.link + ')' : ''}`);
     const text = `À commander :\n${lines.join('\n')}`;
-    if (navigator.share) {
-      try { await navigator.share({ text }); } catch (e) { /* annulé */ }
-      return;
+    if (store.mode !== 'cloud' && navigator.share) {
+      try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
     }
-    try { await navigator.clipboard.writeText(text); toast('Liste copiée'); } catch (e) { toast('Partage indisponible'); }
+    try {
+      await navigator.clipboard.writeText(text);
+      toast('Liste copiée : colle-la dans WhatsApp ou SMS');
+    } catch (e) {
+      await dialog({ title: 'Ta liste', message: text, buttons: [{ label: 'OK', value: 'ok' }] });
+    }
   }
 
   // ---------- Photos ----------
@@ -188,7 +348,8 @@
     const f = e.target.files && e.target.files[0];
     if (!f || !photoTarget) return;
     try {
-      const data = await resizeImage(f);
+      if (store.mode === 'cloud') toast('Envoi de la photo…');
+      const data = await savePhoto(await resizeImage(f));
       if (photoTarget.productId) {
         const p = product(photoTarget.productId);
         if (p) { p.photo = data; save(); }
@@ -217,7 +378,14 @@
       const d = JSON.parse(await f.text());
       if (!d || !Array.isArray(d.products) || !Array.isArray(d.stocks)) throw new Error('format');
       d.history = d.history || [];
-      db = d;
+      for (const p of d.products) {
+        if (typeof p.photo === 'string' && p.photo.startsWith('data:')) {
+          try { p.photo = await savePhoto(p.photo); } catch (err) { p.photo = ''; }
+        }
+      }
+      db.stocks = d.stocks;
+      db.products = d.products;
+      db.history = d.history;
       save();
       ui.sheets = [];
       ui.filter = 'all';
@@ -235,6 +403,25 @@
       ${low ? '<span class="bang" aria-label="Stock bas">!</span>' : ''}
       <span class="pill-val${low ? ' low' : ''}">${LEVEL_PCT[p.level]}</span>
     </button>`;
+  }
+
+  function viewWelcome() {
+    return `<section class="screen">
+      <div class="title-block" style="padding-top:40px"><h1>Bienvenue 👋</h1>
+        <span class="subtitle">Ton appli pour suivre tes produits : Horace, rasage, salle de bain… et savoir quoi racheter.</span></div>
+      <div class="menu" style="padding-top:28px">
+        <button class="info-row" data-action="examples"><span class="k" style="color:var(--ink);font-weight:600">Commencer avec des exemples</span><span class="v">Horace, rasage…</span></button>
+        <button class="info-row" data-action="new-stock"><span class="k" style="color:var(--ink);font-weight:600">Partir de zéro</span><span class="v">Créer un stock</span></button>
+      </div>
+      ${store.mode === 'cloud' ? '<p class="subtitle" style="padding:18px 22px;line-height:1.45">Tes données sont enregistrées sur ton compte Claude : tu les retrouves sur tous tes appareils.</p>' : ''}
+    </section>`;
+  }
+
+  function viewLoading() {
+    return `<section class="screen" style="display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;text-align:center;padding-left:30px;padding-right:30px">
+      <span style="font-size:18px;font-weight:600">Chargement…</span>
+      ${store.slow ? '<span class="subtitle">La connexion est lente. Vérifie ton réseau, tes données vont arriver.</span>' : ''}
+    </section>`;
   }
 
   function viewStock() {
@@ -384,11 +571,11 @@
       <div class="title-block"><h1>Options</h1></div>
       <div class="menu">
         <button class="info-row" data-action="stocks"><span class="k" style="color:var(--ink);font-weight:500">Gérer mes stocks</span><span class="v">${db.stocks.length}</span></button>
-        <button class="info-row" data-action="export"><span class="k" style="color:var(--ink);font-weight:500">Sauvegarder mes données</span><span class="v">Fichier</span></button>
-        <button class="info-row" data-action="import"><span class="k" style="color:var(--ink);font-weight:500">Restaurer une sauvegarde</span><span class="v">Fichier</span></button>
+        ${store.mode === 'cloud' ? '' : `<button class="info-row" data-action="export"><span class="k" style="color:var(--ink);font-weight:500">Sauvegarder mes données</span><span class="v">Fichier</span></button>
+        <button class="info-row" data-action="import"><span class="k" style="color:var(--ink);font-weight:500">Restaurer une sauvegarde</span><span class="v">Fichier</span></button>`}
         <button class="info-row danger" data-action="reset"><span class="k">Tout effacer</span></button>
       </div>
-      <p class="subtitle" style="padding:18px 22px;line-height:1.45">Tes données restent sur ce téléphone. Pense à faire une sauvegarde de temps en temps.</p>
+      <p class="subtitle" style="padding:18px 22px;line-height:1.45">${store.mode === 'cloud' ? 'Tes données sont enregistrées sur ton compte Claude et se synchronisent sur tes appareils.' : 'Tes données restent sur ce téléphone. Pense à faire une sauvegarde de temps en temps.'}</p>
     </section>`;
   }
 
@@ -420,6 +607,9 @@
   // ---------- Rendu ----------
   function render() {
     const app = $('#app');
+    store.waitingRender = false;
+    if (!store.ready || (!store.confirmed && !db.products.length && !db.stocks.length)) { app.innerHTML = viewLoading(); return; }
+    if (!db.products.length && !db.stocks.length && !ui.sheets.length) { app.innerHTML = viewWelcome(); return; }
     app.innerHTML = ui.view === 'stock' ? viewStock() : viewCommande();
     const root = $('#sheet-root');
     const top = ui.sheets[ui.sheets.length - 1];
@@ -458,8 +648,12 @@
     draft.price = f.price.value.trim().replace('.', ',');
   }
 
-  function createStock(afterCreate) {
-    const name = (prompt('Nom du nouveau stock (ex. Courses, Voyage…)') || '').trim();
+  async function createStock(afterCreate) {
+    const r = await dialog({
+      title: 'Nouveau stock', input: { placeholder: 'Ex. Courses, Voyage…' },
+      buttons: [{ label: 'Annuler', value: null, style: 'light' }, { label: 'Créer', value: 'ok' }]
+    });
+    const name = r.value === 'ok' ? r.text : '';
     if (!name) return;
     const s = { id: uid(), name };
     db.stocks.push(s);
@@ -501,21 +695,24 @@
         if (draft) readDraftInputs();
         createStock((s) => { if (draft && ui.sheets.some((x) => x.type === 'form')) draft.stockId = s.id; });
         break;
-      case 'stock-edit': {
+      case 'stock-edit': (async () => {
         const s = db.stocks.find((x) => x.id === id);
-        if (!s) break;
+        if (!s) return;
         const n = db.products.filter((x) => x.stockId === id).length;
-        const name = prompt(`Renommer « ${s.name} »\n(laisse vide pour le supprimer)`, s.name);
-        if (name === null) break;
-        if (name.trim()) { s.name = name.trim(); save(); render(); break; }
-        if (confirm(n ? `Supprimer « ${s.name} » et ses ${n} produit${n > 1 ? 's' : ''} ?` : `Supprimer « ${s.name} » ?`)) {
+        const r = await dialog({
+          title: 'Modifier le stock', input: { value: s.name },
+          buttons: [{ label: 'Supprimer', value: 'del', style: 'danger-text' }, { label: 'Annuler', value: null, style: 'light' }, { label: 'OK', value: 'ok' }]
+        });
+        if (r.value === 'ok' && r.text) { s.name = r.text; save(); render(); return; }
+        if (r.value !== 'del') return;
+        const msg = n ? `Ses ${n} produit${n > 1 ? 's' : ''} seront aussi supprimés.` : '';
+        if (await askConfirm(`Supprimer « ${s.name} » ?`, msg, 'Supprimer')) {
           db.stocks = db.stocks.filter((x) => x.id !== id);
           db.products = db.products.filter((x) => x.stockId !== id);
           if (ui.filter === id) ui.filter = 'all';
           save(); render();
         }
-        break;
-      }
+      })(); break;
       case 'save-product': {
         readDraftInputs();
         if (!draft.name) { toast('Donne un nom au produit'); $('#f-name') && $('#f-name').focus(); break; }
@@ -542,8 +739,8 @@
         render();
         break;
       }
-      case 'delete':
-        if (p && confirm(`Supprimer « ${p.name} » ?`)) {
+      case 'delete': (async () => {
+        if (p && await askConfirm(`Supprimer « ${p.name} » ?`, '', 'Supprimer')) {
           db.products = db.products.filter((x) => x.id !== id);
           save();
           draft = null;
@@ -551,23 +748,28 @@
           render();
           toast('Produit supprimé');
         }
-        break;
+      })(); break;
       case 'export': exportData(); break;
+      case 'examples': loadExamples(); break;
       case 'import': $('#import-input').value = ''; $('#import-input').click(); break;
-      case 'reset':
-        if (confirm('Tout effacer ? Tes produits, stocks et historique seront supprimés.')) {
-          db = { v: 1, stocks: [{ id: uid(), name: 'Horace' }], products: [], history: [] };
+      case 'reset': (async () => {
+        if (await askConfirm('Tout effacer ?', 'Tes produits, stocks et historique seront supprimés.', 'Tout effacer')) {
+          db.stocks = [];
+          db.products = [];
+          db.history = [];
           save(); ui.sheets = []; ui.filter = 'all'; render();
         }
-        break;
+      })(); break;
     }
   });
 
   document.addEventListener('submit', (e) => { e.preventDefault(); });
 
   render();
+  startStore();
 
-  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  const inClaude = !!(window.claude && window.claude.use);
+  if (!inClaude && 'serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
 })();
