@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v183';
+const APP_VERSION = 'husofit-v184';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 // Écran de mise à jour : le logo fait des demi-tours pendant le rechargement
 function showUpdating() {
@@ -923,7 +923,9 @@ function liveExCard(e, i) {
   const showKg = lastKg || e.kg;
   const meta = [e.target ? esc(e.target) : '', showKg ? `<b>${nf(showKg, 2)} kg</b>` : '', note ? esc(note) : ''].filter(Boolean).join(' · ');
   const notes = notesFor(e.exId), lastNote = notes[0];
-  const curI = S.live.exercises.findIndex((x) => x.sets.some((st) => !st.done));
+  // Exercice en cours = celui où l'on a validé la dernière série (sinon un autre déjà commencé), tant qu'il n'est pas fini.
+  const part = (x) => x && x.sets.some((st) => st.done) && x.sets.some((st) => !st.done);
+  const curI = part(S.live.exercises[S.live.lastEx]) ? S.live.lastEx : S.live.exercises.findIndex(part);
   const pos = i === curI ? ' cur' : curI >= 0 && i > curI ? ' later' : '';
   return `<div class="exc${pos}" data-ex="${i}"><div class="hd">${exIcon(ex)}<div class="grow"><h3>${esc(ex.name)}</h3>${meta ? `<div class="meta">${meta}</div>` : ''}</div>
       ${noteBtn(e.exId)}
@@ -1741,7 +1743,7 @@ const A = {
     if (s.reps === '') s.reps = prev ? String(prev.reps) : j > 0 && e.sets[j - 1].reps !== '' ? e.sets[j - 1].reps : (e.repsT || '');
     if (!(num(s.reps) > 0)) { s.reps = ''; toast('Indique le nombre de répétitions'); const i = $(`#ls-${el.dataset.e}-${j}-reps`); if (i) i.focus(); return; }
     if (s.kg === '') s.kg = '0';
-    s.done = true; haptic(); sfx('set');
+    s.done = true; L.lastEx = +el.dataset.e; haptic(); sfx('set');
     // Record battu pendant la séance ?
     if (!e.prShown && num(s.kg) > 0) {
       const h = exerciseHistory(e.exId), best = h.length ? Math.max(...h.map((x) => x.best)) : 0;
