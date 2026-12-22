@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v184';
+const APP_VERSION = 'husofit-v185';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 // Écran de mise à jour : le logo fait des demi-tours pendant le rechargement
 function showUpdating() {
@@ -1242,7 +1242,8 @@ function renderRest() {
     const PAUSE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>';
     const PLAY = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
     const ctrls = `<button class="btn sm" data-a="restAdd" data-v="-15">−15</button><button class="btn sm" data-a="restAdd" data-v="15">+15</button><button class="btn sm filled" data-a="restSkip">Passer</button>`;
-    if (!mini) el.innerHTML = `<div class="prog"></div><div class="in"><div class="grow"><div class="foot">${paused ? 'En pause' : 'Repos'}</div><div class="t" id="restT"></div></div>${ctrls}</div>`;
+    const SKIP = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M5 5.5v13a1 1 0 0 0 1.5.8L16 13v5.5h3v-13h-3V11L6.5 4.7A1 1 0 0 0 5 5.5z"/></svg>';
+    if (!mini) el.innerHTML = `<div class="in rp-pill"><button class="rp-b" data-a="restAdd" data-v="-15" aria-label="Enlever 15 secondes">−15</button><svg class="rp-ring" viewBox="0 0 32 32" aria-hidden="true"><circle class="bg" cx="16" cy="16" r="13.5"/><circle class="fg" cx="16" cy="16" r="13.5" pathLength="100"/></svg><div class="t" id="restT" role="timer" aria-label="Repos"></div><button class="rp-b" data-a="restAdd" data-v="15" aria-label="Ajouter 15 secondes">+15</button><button class="rp-b go" data-a="restSkip" aria-label="Passer le repos">${SKIP}</button></div>`;
     else if (resting) el.innerHTML = `<div class="prog"></div><div class="in"><button class="mini-open" data-a="liveOpen" aria-label="Rouvrir la séance"><span class="foot">Repos · ${esc(sName(L.name))}</span><span class="t" id="restT"></span></button>${ctrls}</div>`;
     else el.innerHTML = `<div class="in"><button class="mini-open" data-a="liveOpen" aria-label="Rouvrir la séance"><span class="foot">Séance en cours</span><span class="mn">${esc(sName(L.name))}</span></button><span class="clock" id="miniClock"></span><button class="btn sm mini-x" data-a="liveCancel" aria-label="Abandonner la séance">${lineIcon('xmark', 18)}</button><button class="btn sm filled" data-a="liveOpen">Ouvrir</button></div>`;
   }
@@ -1251,6 +1252,7 @@ function renderRest() {
   if (resting) {
     const left = Math.max(0, (paused ? L.restPause : L.restEnd - Date.now()) / 1000);
     const t = $('#restT'); if (t) t.textContent = fmtClock(Math.ceil(left));
+    const rg = el.querySelector('.rp-ring .fg'); if (rg) { const f = clamp(left / (L.restTotal || 1), 0, 1); rg.style.strokeDashoffset = String(100 * (1 - f)); rg.style.opacity = f > 0.005 ? '1' : '0'; }
     const pr = el.querySelector('.prog'); if (pr) pr.style.width = `${clamp((left / (L.restTotal || 1)) * 100, 0, 100)}%`;
   } else {
     const c = $('#miniClock'); if (c) c.textContent = fmtClock((Date.now() - L.startedAt) / 1000);

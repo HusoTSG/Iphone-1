@@ -1657,3 +1657,18 @@ body:not(#z) :not(.abs-folded) > .exc.folded .ex-ic { background: color-mix(in s
 
 /* Exercice en cours : contour bleu */
 body:not(#z) .exc.cur { box-shadow: inset 0 0 0 1.5px var(--blue) !important; }
+
+/* Repos : pilule flottante */
+body:not(#z) #rest.rest:not(.mini) { background: none !important; border: 0 !important; box-shadow: none !important; pointer-events: none; padding-block: 0 max(16px, env(safe-area-inset-bottom, 0px)); }
+#rest .rp-pill { width: max-content; height: 60px; padding: 0 7px; gap: 10px; border-radius: 30px; background: var(--card); pointer-events: auto; box-shadow: inset 0 0 0 .5px var(--hair, transparent), 0 10px 30px rgba(0,0,0,.22); }
+.rp-pill .t { font-size: 26px; min-width: 60px; text-align: center; line-height: 1; }
+.rp-ring { width: 30px; height: 30px; flex: none; transform: rotate(-90deg); margin-left: 4px; }
+.rp-ring circle { fill: none; stroke-width: 4; }
+.rp-ring .bg { stroke: color-mix(in srgb, var(--label) 13%, transparent); }
+.rp-ring .fg { stroke: var(--blue); stroke-linecap: round; stroke-dasharray: 100; transition: stroke-dashoffset .5s linear; }
+.rp-b { width: 46px; height: 46px; flex: none; border: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; font: inherit; font-size: 15px; font-weight: 600; color: var(--label); background: color-mix(in srgb, var(--label) 9%, transparent); transition: transform .15s; }
+.rp-b:active { transform: scale(.92); }
+.rp-b.go { background: var(--blue); color: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #rest .rp-pill { background: #161617; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.15), 0 14px 40px rgba(0,0,0,.75); } }
+:root[data-theme="dark"] #rest .rp-pill { background: #161617; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.15), 0 14px 40px rgba(0,0,0,.75); }
+@media (prefers-reduced-motion: reduce) { .rp-ring .fg, .rp-b { transition: none; } }
