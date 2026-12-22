@@ -96,7 +96,7 @@ function celebrate() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 // Version de l'appli : doit être la même que VERSION dans sw.js
-const APP_VERSION = 'husofit-v186';
+const APP_VERSION = 'husofit-v187';
 // Mise à jour automatique : si une nouvelle version est en ligne, l'appli se recharge toute seule (données gardées)
 // Écran de mise à jour : le logo fait des demi-tours pendant le rechargement
 function showUpdating() {
@@ -1036,6 +1036,12 @@ function showHomeUnderLive() {
   $$('.tabbar button').forEach((b) => b.classList.toggle('on', b.dataset.t === 'train')); placeTabInd(false);
   document.body.style.overflow = '';
 }
+// La pilule de repos est accrochée à la séance : elle suit le doigt et descend avec elle
+function restFollow(y, tr) {
+  const el = $('#rest'); if (!el || el.hidden) return;
+  el.classList.remove('enter', 'pop');
+  el.style.transition = tr || 'none'; el.style.transform = y ? `translateY(${y}px)` : '';
+}
 function liveShrink(lv) {
   const root = $('#live');
   if (!lv || reduceMotion()) { ui.liveOpen = false; ui.tab = 'train'; root.hidden = true; root.innerHTML = ''; render(); return; }
@@ -1047,9 +1053,13 @@ function liveShrink(lv) {
   lv.style.transition = 'none'; lv.style.transform = from; lv.getBoundingClientRect();
   lv.style.transition = 'transform .5s cubic-bezier(.32,.72,0,1), border-radius .3s ease';
   lv.style.transform = 'translateY(100%)'; lv.style.borderRadius = '38px 38px 0 0';
-  // La barre « Séance en cours » arrive avec un petit rebond quand la séance est presque en bas
-  setTimeout(() => { renderRest(); const bar = $('#rest'); bar.classList.remove('enter', 'pop'); bar.getBoundingClientRect(); bar.classList.add('pop'); }, 260);
-  setTimeout(() => { root.hidden = true; root.innerHTML = ''; }, 500);
+  const bar = $('#rest');
+  if (!bar.hidden) { restFollow(lv.offsetHeight, 'transform .5s cubic-bezier(.32,.72,0,1)'); bar.classList.add('going'); }
+  setTimeout(() => {
+    if (ui.liveOpen) return; // rouverte entre-temps
+    root.hidden = true; root.innerHTML = '';
+    bar.classList.remove('going'); bar.hidden = true; bar.innerHTML = ''; bar.dataset.mode = ''; bar.style.transition = bar.style.transform = '';
+  }, 500);
 }
 // Rouvrir depuis la barre : la séance remonte en plein écran, l'accueil recule légèrement derrière
 function liveGrowFrom() {
@@ -1077,7 +1087,7 @@ function liveGrowFrom() {
     e.preventDefault();
     d.dy = Math.max(0, dy);
     const now = performance.now(); d.pts.push([now, d.dy]); while (d.pts.length > 2 && now - d.pts[0][0] > 100) d.pts.shift();
-    d.lv.style.transform = `translateY(${d.dy}px)`;
+    d.lv.style.transform = `translateY(${d.dy}px)`; restFollow(d.dy);
     const k = Math.min(1, d.dy / window.innerHeight);
     $('#main').style.transform = `scale(${0.94 + 0.06 * k})`; $('#main').style.opacity = String(0.6 + 0.4 * k);
     d.lv.style.borderRadius = `${Math.min(28, d.dy / 6)}px`;
@@ -1093,8 +1103,9 @@ function liveGrowFrom() {
       liveShrink(lv);
     } else {
       lv.style.transition = 'transform .5s cubic-bezier(.32,.72,0,1), border-radius .5s'; lv.style.transform = ''; lv.style.borderRadius = '';
+      restFollow(0, 'transform .5s cubic-bezier(.32,.72,0,1)');
       $('#main').style.transition = ''; $('#main').style.transform = ''; $('#main').style.opacity = '';
-      setTimeout(() => { lv.style.transition = ''; }, 520);
+      setTimeout(() => { lv.style.transition = ''; $('#rest').style.transition = ''; }, 520);
     }
   };
   document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
@@ -1223,6 +1234,10 @@ function renderRest() {
   renderTabLive();
   const el = $('#rest'), L = S.live;
   const mini = false;
+  if (el.classList.contains('going')) {
+    if (!ui.liveOpen) return; // en train de descendre avec la séance
+    el.classList.remove('going'); el.dataset.mode = ''; el.style.transition = el.style.transform = '';
+  }
   if (!L || !ui.liveOpen || !L.restEnd) {
     document.body.classList.remove('has-mini');
     if (!el.hidden && el.dataset.mode && !reduceMotion()) {
@@ -1239,6 +1254,8 @@ function renderRest() {
     const appearing = !el.dataset.mode;
     el.dataset.mode = mode;
     el.className = (mini ? 'rest mini' : 'rest') + (paused ? ' paused' : '') + (appearing && !reduceMotion() ? ' enter' : '');
+    const lv = $('.live.enter'); // séance en train de remonter : la pilule arrive juste après
+    el.style.animationDelay = appearing && lv && lv.getAnimations().some((a) => a.playState === 'running') ? '.22s' : '';
     const PAUSE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>';
     const PLAY = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
     const ctrls = `<button class="btn sm" data-a="restAdd" data-v="-15">−15</button><button class="btn sm" data-a="restAdd" data-v="15">+15</button><button class="btn sm filled" data-a="restSkip">Passer</button>`;
